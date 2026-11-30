@@ -50,7 +50,7 @@
 		<PackageVersion Include="SciSharp.TensorFlow.Redist" Version="2.16.0" />
 		<PackageVersion Include="Scrutor" Version="7.0.0" />
 		<PackageVersion Include="Stripe.net" Version="47.*" />
-		<PackageVersion Include="System.Linq.Dynamic.Core" Version="1.7.4" />
+		<PackageVersion Include="System.Linq.Dynamic.Core" Version="1.8.0" />
 		<PackageVersion Include="xunit" Version="2.*" />
 		<PackageVersion Include="xunit.runner.visualstudio" Version="2.*" />
 	</ItemGroup>
