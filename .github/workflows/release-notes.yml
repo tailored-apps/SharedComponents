@@ -47,3 +47,19 @@ jobs:
           fi
 
           gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" "${flags[@]}"
+
+      # repository_dispatch is one of the events that may start another workflow when it is sent
+      # with GITHUB_TOKEN. The receiving workflow is loaded from the default branch and validates
+      # both values before it obtains publication credentials.
+      - name: Request package publication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          release_sha="$(git rev-parse "${TAG}^{commit}")"
+          gh api --method POST "repos/$REPOSITORY/dispatches" \
+            -F event_type=publish-release \
+            -F "client_payload[tag]=$TAG" \
+            -F "client_payload[sha]=$release_sha"
