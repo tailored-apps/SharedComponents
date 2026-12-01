@@ -64,6 +64,18 @@ Referencja w `TailoredApps.Shared.MediatR.ML` była nadmiarowa, więc została u
 
 <!-- BUMP-LOG:START -->
 
+## 2026-11-30
+
+Zaktualizowano **1** referencję pakietu w **1** projekcie.
+
+Źródło: [przebieg workflow](https://github.com/tailored-apps/SharedComponents/actions/runs/46486563889).
+
+**`Directory.Packages.props`**
+
+| Pakiet | Z wersji | Na wersję | Licencja |
+|---|---|---|---|
+| `System.Linq.Dynamic.Core` | `1.7.4` | `1.8.0` | `Apache-2.0` |
+
 ## 2026-11-23
 
 Zaktualizowano **2** referencje pakietów w **1** projekcie.
