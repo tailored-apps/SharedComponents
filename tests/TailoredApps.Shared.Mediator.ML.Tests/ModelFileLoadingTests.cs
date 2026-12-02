@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ML;
 using Microsoft.Extensions.Options;
@@ -167,6 +169,109 @@ public class ModelFileLoadingTests : IDisposable
     }
 
     [Fact]
+    public async Task When_Watched_Model_File_Is_Replaced_Under_Load_No_Prediction_Should_Mix_Two_Models()
+    {
+        // arrange: the colours are loaded and four threads classify without a pause
+        SaveModel(modelPath, Colours);
+        var coloursChecksum = modelHelper.GetChecksum(modelPath);
+        var (next, _) = PrepareNextModel(Shapes);
+        var shapesChecksum = modelHelper.GetChecksum(next);
+        using var provider = BuildProvider(pool => pool.FromModelFile(modelPath, watchForChanges: true));
+        var sut = CreateService(provider);
+        sut.Predict(new byte[] { 1 }, "red-7.png");
+
+        var mixed = new ConcurrentQueue<string>();
+        var shapesSeen = 0;
+        using var stop = new CancellationTokenSource();
+        var workers = Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                var prediction = sut.Predict(new byte[] { 1 }, "red-7.png");
+                var ofColours = prediction.Scores.Keys.SequenceEqual(Colours);
+                var expected = ofColours ? coloursChecksum : shapesChecksum;
+                if (prediction.ModelInfo == null || prediction.ModelInfo.Checksum != expected)
+                {
+                    mixed.Enqueue($"scores of {(ofColours ? "colours" : "shapes")} with {prediction.ModelInfo?.Checksum ?? "no description"}");
+                }
+
+                if (!ofColours)
+                {
+                    Interlocked.Increment(ref shapesSeen);
+                }
+            }
+        })).ToArray();
+
+        // act: the shapes take the file's place while the threads run
+        Thread.Sleep(300);
+        File.Move(next, modelPath, overwrite: true);
+        var watch = Stopwatch.StartNew();
+        while (Volatile.Read(ref shapesSeen) == 0 && watch.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            Thread.Sleep(50);
+        }
+
+        Thread.Sleep(500);
+        stop.Cancel();
+        await Task.WhenAll(workers);
+
+        // assert: every prediction named the model that made it, and none of the old engines is left
+        Assert.True(shapesSeen > 0, "The replaced model file was not loaded.");
+        Assert.Empty(mixed);
+        for (var i = 0; i < 200; i++)
+        {
+            var prediction = sut.Predict(new byte[] { 1 }, "red-7.png");
+            Assert.Equal(Shapes, prediction.Scores.Keys.ToArray());
+            Assert.Equal(shapesChecksum, prediction.ModelInfo.Checksum);
+        }
+    }
+
+    [Fact]
+    public void When_Writer_Still_Holds_The_Watched_File_The_New_Model_Should_Be_Loaded_Once_It_Lets_Go()
+    {
+        // arrange
+        SaveModel(modelPath, Colours);
+        var coloursChecksum = modelHelper.GetChecksum(modelPath);
+        var (next, shapesVersion) = PrepareNextModel(Shapes);
+        var shapesChecksum = modelHelper.GetChecksum(next);
+        var shapesBytes = File.ReadAllBytes(next);
+        using var provider = BuildProvider(pool => pool.FromModelFile(modelPath, watchForChanges: true));
+        var sut = CreateService(provider);
+        sut.Predict(new byte[] { 1 }, "red-7.png");
+
+        // act: the file is written in place through a handle that shares nothing and stays open after its last
+        // write, so every change the system reports finds the file locked
+        ImagePrediction whileLocked;
+        using (var writer = new FileStream(modelPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            writer.Write(shapesBytes);
+            writer.Flush(flushToDisk: true);
+            Thread.Sleep(2500);
+            whileLocked = sut.Predict(new byte[] { 1 }, "red-7.png");
+        }
+
+        ImagePrediction afterwards = null;
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(40))
+        {
+            afterwards = sut.Predict(new byte[] { 1 }, "square-3.png");
+            if (afterwards.ModelInfo != null && afterwards.ModelInfo.Checksum == shapesChecksum)
+            {
+                break;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        // assert
+        Assert.Equal(coloursChecksum, whileLocked.ModelInfo.Checksum);
+        Assert.Equal(Colours, whileLocked.Scores.Keys.ToArray());
+        Assert.Equal(shapesChecksum, afterwards.ModelInfo.Checksum);
+        Assert.Equal(shapesVersion, afterwards.ModelInfo.Version);
+        Assert.Equal(Shapes, afterwards.Scores.Keys.ToArray());
+    }
+
+    [Fact]
     public void When_Model_Is_Loaded_With_FromFile_Prediction_Should_Have_Scores_But_No_Model_Description()
     {
         // arrange: loaded by ML.NET, which does not describe what it loads, with the same file configured
@@ -212,11 +317,18 @@ public class ModelFileLoadingTests : IDisposable
     // file: readers see either the old file or the new one, never a half-written one.
     private string ReplaceModel(string[] labels)
     {
+        var (next, version) = PrepareNextModel(labels);
+        File.Move(next, modelPath, overwrite: true);
+        return version;
+    }
+
+    // The next model, complete, beside the model file.
+    private (string Path, string Version) PrepareNextModel(string[] labels)
+    {
         var next = Path.Combine(workFolder, "next.zip");
         var version = SaveModel(next, labels, versionOffset: TimeSpan.FromDays(1));
         modelHelper.AddLabels(next, labels);
-        File.Move(next, modelPath, overwrite: true);
-        return version;
+        return (next, version);
     }
 
     private string SaveModel(string path, string[] labels, TimeSpan versionOffset = default)

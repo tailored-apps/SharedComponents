@@ -16,11 +16,26 @@ namespace TailoredApps.Shared.Mediator.ImageClassification.Infrastructure;
 /// </summary>
 internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
 {
+    // After the last change reported for the file: about a minute of attempts in all.
+    private static readonly TimeSpan[] RetryDelays =
+    {
+        TimeSpan.FromMilliseconds(500),
+        TimeSpan.FromSeconds(1),
+        TimeSpan.FromSeconds(2),
+        TimeSpan.FromSeconds(4),
+        TimeSpan.FromSeconds(8),
+        TimeSpan.FromSeconds(15),
+        TimeSpan.FromSeconds(30),
+    };
+
     private readonly MLContext context;
     private readonly ILogger<DescribedFileModelLoader> logger;
     private readonly object reloadLock = new();
     private string? filePath;
     private FileSystemWatcher? watcher;
+    private Timer? retryTimer;
+    private int failedAttempts;
+    private volatile bool disposed;
     private CancellationTokenSource reloadSource = new();
     private ITransformer? model;
     private string? checksum;
@@ -39,10 +54,11 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
 
         if (watchForChanges)
         {
+            retryTimer = new Timer(_ => Reload(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             watcher = new FileSystemWatcher(Path.GetDirectoryName(filePath)!, Path.GetFileName(filePath));
-            watcher.Changed += (_, _) => Reload();
-            watcher.Created += (_, _) => Reload();
-            watcher.Renamed += (_, _) => Reload();
+            watcher.Changed += (_, _) => OnFileChanged();
+            watcher.Created += (_, _) => OnFileChanged();
+            watcher.Renamed += (_, _) => OnFileChanged();
             watcher.EnableRaisingEvents = true;
         }
     }
@@ -62,7 +78,9 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        disposed = true;
         watcher?.Dispose();
+        retryTimer?.Dispose();
     }
 
     private (ITransformer Model, string Checksum) Load(string path)
@@ -80,32 +98,94 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
         return (loaded, loadedChecksum);
     }
 
+    // A change reported by the system is new information: the attempts start over.
+    private void OnFileChanged()
+    {
+        Interlocked.Exchange(ref failedAttempts, 0);
+        Reload();
+    }
+
     private void Reload()
     {
+        if (disposed)
+        {
+            return;
+        }
+
         lock (reloadLock)
         {
+            ITransformer loaded;
+            string loadedChecksum;
             try
             {
-                // The watcher reports one write several times; the same bytes are not loaded again.
+                // One write is reported several times; the same bytes are not loaded again.
                 if (string.Equals(ReadChecksum(filePath!), checksum, StringComparison.Ordinal))
                 {
+                    Interlocked.Exchange(ref failedAttempts, 0);
                     return;
                 }
 
-                (model, checksum) = Load(filePath!);
+                (loaded, loadedChecksum) = Load(filePath!);
             }
             catch (Exception exception)
             {
-                // Most often the file is still being written: the watcher reports again when the writer is
-                // done, and until then the pool keeps the model it has.
-                logger.LogWarning(exception, "The model file {ModelFile} could not be reloaded; the loaded model stays in use.", Path.GetFileName(filePath));
+                RetryLater(exception);
                 return;
             }
+
+            Interlocked.Exchange(ref failedAttempts, 0);
+            Publish(loaded, loadedChecksum);
+        }
+    }
+
+    // The loader starts handing out the new model and the pool, called back through the reload token, builds
+    // its new engines: both inside the gate, so no prediction sees one without the other.
+    private void Publish(ITransformer loaded, string loadedChecksum)
+    {
+        CancellationTokenSource? previous = null;
+        try
+        {
+            LoadedModelGate.Replace(() =>
+            {
+                model = loaded;
+                checksum = loadedChecksum;
+                previous = Interlocked.Exchange(ref reloadSource, new CancellationTokenSource());
+                previous.Cancel();
+            });
+        }
+        catch (Exception exception)
+        {
+            // Thrown by a callback registered on the reload token, after the model was replaced.
+            logger.LogError(exception, "A reload callback of the model file {ModelFile} failed.", Path.GetFileName(filePath));
+        }
+        finally
+        {
+            previous?.Dispose();
+        }
+    }
+
+    // Most often the file is still being written, or its writer still holds it. No further change may be
+    // reported once the writer lets go, so the loader comes back on its own; until it succeeds the pool keeps
+    // the model it has.
+    private void RetryLater(Exception exception)
+    {
+        var attempt = Interlocked.Increment(ref failedAttempts);
+        if (attempt > RetryDelays.Length || retryTimer == null || disposed)
+        {
+            logger.LogWarning(exception, "The model file {ModelFile} could not be reloaded; the loaded model stays in use until the file changes again.", Path.GetFileName(filePath));
+            return;
         }
 
-        var previous = Interlocked.Exchange(ref reloadSource, new CancellationTokenSource());
-        previous.Cancel();
-        previous.Dispose();
+        var delay = RetryDelays[attempt - 1];
+        logger.LogDebug(exception, "The model file {ModelFile} could not be reloaded; next attempt in {Delay}.", Path.GetFileName(filePath), delay);
+        try
+        {
+            retryTimer.Change(delay, Timeout.InfiniteTimeSpan);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Disposed between the check and the call: nothing left to retry for.
+        }
     }
 
     private static string ReadChecksum(string path)

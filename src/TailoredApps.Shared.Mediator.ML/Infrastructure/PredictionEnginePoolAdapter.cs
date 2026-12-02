@@ -39,17 +39,20 @@ public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEngine
     /// </returns>
     public string[] GetLabels()
     {
-        var predictionEngine = predictionEnginePool.GetPredictionEngine();
-        try
+        return LoadedModelGate.Predict(() =>
         {
-            return ReadLabels(predictionEngine.OutputSchema);
-        }
-        finally
-        {
-            // The engine is only borrowed: without this every call would leave the pool one engine short
-            // and make it build another.
-            predictionEnginePool.ReturnPredictionEngine(predictionEngine);
-        }
+            var predictionEngine = predictionEnginePool.GetPredictionEngine();
+            try
+            {
+                return ReadLabels(predictionEngine.OutputSchema);
+            }
+            finally
+            {
+                // The engine is only borrowed: without this every call would leave the pool one engine short
+                // and make it build another.
+                predictionEnginePool.ReturnPredictionEngine(predictionEngine);
+            }
+        });
     }
 
     /// <summary>
@@ -57,22 +60,25 @@ public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEngine
     /// </summary>
     ModelBoundPrediction<TPrediction> IModelBoundPredictionEngine<TData, TPrediction>.PredictWithModel(TData example)
     {
-        var modelBefore = predictionEnginePool.GetModel();
-        var predictionEngine = predictionEnginePool.GetPredictionEngine();
-        try
+        return LoadedModelGate.Predict(() =>
         {
-            var prediction = predictionEngine.Predict(example);
-            var labels = ReadLabels(predictionEngine.OutputSchema);
-            var modelAfter = predictionEnginePool.GetModel();
-
-            // A pool that watches its file can replace the model at any moment. When it did so during this
-            // call, it is not known which of the two models the engine belonged to.
-            return new ModelBoundPrediction<TPrediction>(prediction, labels, ReferenceEquals(modelBefore, modelAfter) ? modelBefore : null);
-        }
-        finally
-        {
-            predictionEnginePool.ReturnPredictionEngine(predictionEngine);
-        }
+            // Inside the gate a model loaded with FromModelFile cannot be replaced, so the model read here is
+            // the one the borrowed engine was built from. Comparing it before and after covers loaders that do
+            // not take part in the gate: a change in between means the engine's model is not known.
+            var modelBefore = predictionEnginePool.GetModel();
+            var predictionEngine = predictionEnginePool.GetPredictionEngine();
+            try
+            {
+                var prediction = predictionEngine.Predict(example);
+                var labels = ReadLabels(predictionEngine.OutputSchema);
+                var modelAfter = predictionEnginePool.GetModel();
+                return new ModelBoundPrediction<TPrediction>(prediction, labels, ReferenceEquals(modelBefore, modelAfter) ? modelBefore : null);
+            }
+            finally
+            {
+                predictionEnginePool.ReturnPredictionEngine(predictionEngine);
+            }
+        });
     }
 
     private static string[] ReadLabels(DataViewSchema schema)
@@ -95,6 +101,6 @@ public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEngine
     /// <returns>The prediction result of type <typeparamref name="TPrediction"/>.</returns>
     public TPrediction Predict(TData example)
     {
-        return predictionEnginePool.Predict<TData, TPrediction>(example);
+        return LoadedModelGate.Predict(() => predictionEnginePool.Predict<TData, TPrediction>(example));
     }
 }

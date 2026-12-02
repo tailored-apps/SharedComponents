@@ -86,7 +86,10 @@ The `ImageClassification` section:
   prediction: the labels are the ones the loaded model names its scores with, and the description (file name,
   checksum, version) is recorded by `FromModelFile` when it loads the model, from the same bytes. Replacing
   the file later does not change what the predictions of an already loaded model report; with
-  `watchForChanges` the pool loads the new file and its predictions carry the new description.
+  `watchForChanges` the pool loads the new file and its predictions carry the new description. A prediction
+  never combines the scores of one model with the description of the other, also while the file is being
+  replaced. A file that cannot be read yet (still being written, or held by its writer) is tried again for
+  about a minute after the last change; until it loads, the loaded model stays in use.
 - `Scores` is `null` when the model does not name its scores or the names do not match them one to one.
   `ModelInfo` is `null` when the model was loaded in another way (the `FromFile` of ML.NET, a URI), when the
   pool replaced the model while the prediction ran, and with your own `IPredictionEnginePoolAdapter`: in each
