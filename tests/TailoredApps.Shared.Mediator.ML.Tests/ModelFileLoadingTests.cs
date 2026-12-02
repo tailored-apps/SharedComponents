@@ -288,6 +288,31 @@ public class ModelFileLoadingTests : IDisposable
         Assert.Null(prediction.ModelInfo);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void When_Model_File_Does_Not_Exist_The_Pool_Should_Report_The_Missing_File(bool watchForChanges)
+    {
+        // arrange
+        using var provider = BuildProvider(pool => pool.FromModelFile(modelPath, watchForChanges));
+
+        // act & assert: the file is opened when the pool is first asked for
+        Assert.Throws<FileNotFoundException>(() => CreateService(provider));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void When_Model_Directory_Does_Not_Exist_The_Pool_Should_Report_The_Missing_Directory(bool watchForChanges)
+    {
+        // arrange
+        var missing = Path.Combine(workFolder, "missing", "model.zip");
+        using var provider = BuildProvider(pool => pool.FromModelFile(missing, watchForChanges));
+
+        // act & assert
+        Assert.Throws<DirectoryNotFoundException>(() => CreateService(provider));
+    }
+
     [Fact]
     public void When_FromModelFile_Is_Given_No_Path_Should_Throw_ArgumentException()
     {

@@ -50,16 +50,33 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
     public void Start(string modelFilePath, bool watchForChanges)
     {
         filePath = Path.GetFullPath(modelFilePath);
-        (model, checksum) = Load(filePath);
+        var directory = Path.GetDirectoryName(filePath);
 
-        if (watchForChanges)
+        // Watching starts before the first load, and the first load holds the lock every reload takes. A file
+        // replaced while the first load runs is therefore reported, waits for the load to finish and is then
+        // compared with what was loaded; started the other way round, that change would never be seen.
+        lock (reloadLock)
         {
-            retryTimer = new Timer(_ => Reload(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-            watcher = new FileSystemWatcher(Path.GetDirectoryName(filePath)!, Path.GetFileName(filePath));
-            watcher.Changed += (_, _) => OnFileChanged();
-            watcher.Created += (_, _) => OnFileChanged();
-            watcher.Renamed += (_, _) => OnFileChanged();
-            watcher.EnableRaisingEvents = true;
+            // Without the directory there is nothing to watch; the load below reports what is missing.
+            if (watchForChanges && Directory.Exists(directory))
+            {
+                retryTimer = new Timer(_ => Reload(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+                watcher = new FileSystemWatcher(directory, Path.GetFileName(filePath));
+                watcher.Changed += (_, _) => OnFileChanged();
+                watcher.Created += (_, _) => OnFileChanged();
+                watcher.Renamed += (_, _) => OnFileChanged();
+                watcher.EnableRaisingEvents = true;
+            }
+
+            try
+            {
+                (model, checksum) = Load(filePath);
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
     }
 
@@ -81,6 +98,11 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
         disposed = true;
         watcher?.Dispose();
         retryTimer?.Dispose();
+
+        // A reload under way finishes first: when this returns, the loader no longer has the file open.
+        lock (reloadLock)
+        {
+        }
     }
 
     private (ITransformer Model, string Checksum) Load(string path)
@@ -114,6 +136,11 @@ internal sealed class DescribedFileModelLoader : ModelLoader, IDisposable
 
         lock (reloadLock)
         {
+            if (disposed)
+            {
+                return;
+            }
+
             ITransformer loaded;
             string loadedChecksum;
             try
