@@ -41,6 +41,8 @@ using TailoredApps.Shared.Mediator.ImageClassification.Domain.DataModel.Message.
 var classified = await mediator.Send(new ClassifyImage { FileByteArray = imageBytes, FileName = "photo.jpg" });
 var label = classified.ImagePrediction?.PredictedLabel;
 var score = classified.ImagePrediction?.PredictedScore;
+var scores = classified.ImagePrediction?.Scores;        // label -> score, for every label of the model
+var model = classified.ImagePrediction?.ModelInfo;      // Name, Checksum, Version, Labels
 
 var trained = await mediator.Send(new TrainImageClassificationModel
 {
@@ -77,8 +79,19 @@ The `ImageClassification` section:
 - Built on [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator), a fork of MediatR 12.5.0 under the Apache-2.0 licence, not on the MediatR package: requests and handlers use the `ForkForward.Mediator` namespace and the mediator is registered with `AddMediator(...)`. In 2.x this package was named `TailoredApps.Shared.MediatR.ML`.
 - The section is required: without it the options throw `InvalidOperationException` when first used.
 - `ClassifyImage` throws `ArgumentException` for empty content, for content over `MaxImageBytes` and for
-  content that does not start with a JPEG or PNG signature. Only `FileName`, `PredictedLabel` and
-  `PredictedScore` of the returned `ImagePrediction` are filled; `Scores` and `ModelInfo` stay `null`.
+  content that does not start with a JPEG or PNG signature.
+- The returned `ImagePrediction` has `FileName`, `PredictedLabel` and `PredictedScore`, the score of every label
+  in `Scores` and the description of the model in `ModelInfo`. Both belong to the model that made the
+  prediction: the labels are the ones the loaded model names its scores with, and the file at `ModelFilePath`
+  is described once for every loaded model, when that model is first used. A file replaced without the pool
+  reloading it (`watchForChanges: false`) therefore does not change what a prediction reports.
+- `Scores` is `null` when the model does not name its scores or the names do not match them one to one.
+  `ModelInfo` is `null` when `ModelFilePath` is not configured or cannot be read, when the pool replaced the
+  model while the prediction ran, and with your own `IPredictionEnginePoolAdapter` (the model behind it cannot
+  be told apart from the file). The prediction itself never depends on that file.
+- `IImageClassificationService.GetModelInfo()` describes the file as it is now. Its labels come from the
+  `Labels.txt` entry; a file saved without it (not trained with this library) gets the labels of the loaded model.
+- The checksum of a model file is computed once and again only when the file's size or write time changes.
 - Training paths are resolved against `TrainingRoot` and `ModelsRoot`. A path outside its root throws
   `ArgumentException`; a root that is not configured throws `InvalidOperationException`.
 - Training reads files with the extension `.jpg` or `.png` from `Source` and its sub-folders and uses the name
