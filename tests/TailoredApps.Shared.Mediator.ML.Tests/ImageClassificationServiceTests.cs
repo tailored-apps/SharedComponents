@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using Moq;
 using TailoredApps.Shared.Mediator.ImageClassification.Infrastructure;
 using TailoredApps.Shared.Mediator.ImageClassification.Interfaces.Domain.Models;
@@ -46,9 +45,9 @@ public class ImageClassificationServiceTests
     }
 
     [Fact]
-    public void When_Adapter_Is_Not_The_One_The_Library_Registers_Predict_Should_Return_Scores_Without_Describing_The_File()
+    public void When_Adapter_Is_Not_The_One_The_Library_Registers_Predict_Should_Return_Scores_Without_A_Model_Description()
     {
-        // arrange: the model behind a foreign adapter cannot be told apart from the file, so it is not described
+        // arrange: the model behind a foreign adapter cannot be identified, so no file is attributed to it
         SetupModelFile(new[] { "circle", "square", "triangle" });
         predictionEnginePoolMock.Setup(p => p.GetLabels()).Returns(new[] { "blue", "green", "red" });
         SetupPrediction("blue", 0.6f, 0.3f, 0.1f);
@@ -67,11 +66,12 @@ public class ImageClassificationServiceTests
     }
 
     [Fact]
-    public void When_Predict_Is_Called_Should_Return_Every_Score_And_The_Description_Of_The_Model_That_Made_It()
+    public void When_Predict_Is_Called_Should_Return_Every_Score_And_The_Description_Recorded_When_The_Model_Was_Loaded()
     {
-        // arrange: the file's own Labels.txt says something else than the loaded model
+        // arrange: the configured file says something else than the loaded model, in every respect
         var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" } };
         loaded.Returns("green", 0.1f, 0.7f, 0.2f);
+        LoadedModelDescriptions.Set(loaded.Model, new LoadedModelDescription("colours.zip", "loaded-checksum", "20260820.101010"));
         SetupModelFile(new[] { "circle", "square", "triangle" });
         var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
 
@@ -87,60 +87,57 @@ public class ImageClassificationServiceTests
         Assert.Equal(0.7f, prediction.Scores["green"]);
         Assert.Equal(0.2f, prediction.Scores["red"]);
         Assert.NotNull(prediction.ModelInfo);
-        Assert.Equal("image.zip", prediction.ModelInfo.Name);
-        Assert.Equal("abc123", prediction.ModelInfo.Checksum);
+        Assert.Equal("colours.zip", prediction.ModelInfo.Name);
+        Assert.Equal("loaded-checksum", prediction.ModelInfo.Checksum);
         Assert.Equal("20260820.101010", prediction.ModelInfo.Version);
         Assert.Equal(new[] { "blue", "green", "red" }, prediction.ModelInfo.Labels);
+        modelInfoServiceMock.VerifyGet(m => m.ModelChecksum, Times.Never);
+        modelInfoServiceMock.VerifyGet(m => m.ModelVersion, Times.Never);
+        modelInfoServiceMock.VerifyGet(m => m.Labels, Times.Never);
     }
 
     [Fact]
-    public void When_Model_File_Is_Replaced_But_The_Loaded_Model_Stays_Predict_Should_Keep_Describing_The_Loaded_Model()
+    public void When_Model_Was_Not_Described_When_It_Was_Loaded_Predict_Should_Leave_ModelInfo_Null()
     {
-        // arrange
+        // arrange: a model loaded in a way that does not describe it, next to a configured model file
         var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" } };
         loaded.Returns("green", 0.1f, 0.7f, 0.2f);
         SetupModelFile(new[] { "blue", "green", "red" });
         var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
-        service.Predict(new byte[] { 1, 2, 3 }, "first.png");
 
-        // act: another file takes the place of the model file; the pool still holds the model it loaded
-        modelInfoServiceMock.SetupGet(m => m.ModelChecksum).Returns("replaced");
-        modelInfoServiceMock.SetupGet(m => m.ModelVersion).Returns("20270101.000000");
-        modelInfoServiceMock.SetupGet(m => m.Labels).Returns(new[] { "red", "green", "blue" });
-        var prediction = service.Predict(new byte[] { 1, 2, 3 }, "second.png");
+        // act
+        var prediction = service.Predict(new byte[] { 1, 2, 3 }, "testgreen.png");
 
-        // assert
-        Assert.NotNull(prediction.ModelInfo);
-        Assert.Equal("abc123", prediction.ModelInfo.Checksum);
-        Assert.Equal("20260820.101010", prediction.ModelInfo.Version);
-        Assert.Equal(0.1f, prediction.Scores["blue"]);
-        Assert.Equal(0.2f, prediction.Scores["red"]);
+        // assert: the file is not attributed to the model, however plausible it looks
+        Assert.NotNull(prediction.Scores);
+        Assert.Equal(0.7f, prediction.Scores["green"]);
+        Assert.Null(prediction.ModelInfo);
+        modelInfoServiceMock.VerifyGet(m => m.ModelChecksum, Times.Never);
     }
 
     [Fact]
-    public void When_Pool_Loads_Another_Model_Predict_Should_Describe_The_File_Again()
+    public void When_Pool_Loads_Another_Model_Predict_Should_Return_The_Description_Of_That_Model()
     {
         // arrange
         var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" } };
         loaded.Returns("green", 0.1f, 0.7f, 0.2f);
-        SetupModelFile(new[] { "blue", "green", "red" });
+        LoadedModelDescriptions.Set(loaded.Model, new LoadedModelDescription("model.zip", "first", "20260820.101010"));
         var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
-        service.Predict(new byte[] { 1, 2, 3 }, "first.png");
+        var before = service.Predict(new byte[] { 1, 2, 3 }, "first.png");
 
-        // act: the file changed and the pool reloaded it
-        modelInfoServiceMock.SetupGet(m => m.ModelChecksum).Returns("replaced");
-        modelInfoServiceMock.SetupGet(m => m.ModelVersion).Returns("20270101.000000");
+        // act: the pool reloaded the file
         loaded.Model = new object();
         loaded.Labels = new[] { "circle", "square", "triangle" };
         loaded.Returns("square", 0.2f, 0.5f, 0.3f);
-        var prediction = service.Predict(new byte[] { 1, 2, 3 }, "second.png");
+        LoadedModelDescriptions.Set(loaded.Model, new LoadedModelDescription("model.zip", "second", "20270101.000000"));
+        var after = service.Predict(new byte[] { 1, 2, 3 }, "second.png");
 
         // assert
-        Assert.NotNull(prediction.ModelInfo);
-        Assert.Equal("replaced", prediction.ModelInfo.Checksum);
-        Assert.Equal("20270101.000000", prediction.ModelInfo.Version);
-        Assert.Equal(new[] { "circle", "square", "triangle" }, prediction.ModelInfo.Labels);
-        Assert.Equal(0.5f, prediction.Scores["square"]);
+        Assert.Equal("first", before.ModelInfo.Checksum);
+        Assert.Equal("second", after.ModelInfo.Checksum);
+        Assert.Equal("20270101.000000", after.ModelInfo.Version);
+        Assert.Equal(new[] { "circle", "square", "triangle" }, after.ModelInfo.Labels);
+        Assert.Equal(0.5f, after.Scores["square"]);
     }
 
     [Fact]
@@ -149,60 +146,15 @@ public class ImageClassificationServiceTests
         // arrange
         var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" }, Model = null };
         loaded.Returns("green", 0.1f, 0.7f, 0.2f);
-        SetupModelFile(new[] { "blue", "green", "red" });
         var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
 
         // act
         var prediction = service.Predict(new byte[] { 1, 2, 3 }, "testgreen.png");
 
-        // assert: the scores carry the labels of the engine that made them; the file is not attributed
+        // assert: the scores carry the labels of the engine that made them; no model is named
         Assert.NotNull(prediction.Scores);
         Assert.Equal(0.7f, prediction.Scores["green"]);
         Assert.Null(prediction.ModelInfo);
-        modelInfoServiceMock.VerifyGet(m => m.ModelChecksum, Times.Never);
-    }
-
-    [Fact]
-    public void When_Model_File_Is_Not_Configured_Predict_Should_Return_Scores_Without_Reading_The_File()
-    {
-        // arrange
-        var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" } };
-        loaded.Returns("blue", 0.6f, 0.3f, 0.1f);
-        var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
-
-        // act
-        var prediction = service.Predict(new byte[] { 1, 2, 3 }, "testblue.png");
-
-        // assert
-        Assert.NotNull(prediction.Scores);
-        Assert.Equal(0.6f, prediction.Scores["blue"]);
-        Assert.Null(prediction.ModelInfo);
-        modelInfoServiceMock.VerifyGet(m => m.ModelChecksum, Times.Never);
-        modelInfoServiceMock.VerifyGet(m => m.ModelVersion, Times.Never);
-    }
-
-    [Fact]
-    public void When_Model_File_Cannot_Be_Read_Predict_Should_Still_Return_The_Prediction_And_Describe_The_Model_Once_It_Can()
-    {
-        // arrange
-        var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green", "red" } };
-        loaded.Returns("green", 0.1f, 0.7f, 0.2f);
-        SetupModelFile(new[] { "blue", "green", "red" });
-        modelInfoServiceMock.SetupGet(m => m.ModelChecksum).Throws(new FileNotFoundException("no model"));
-        var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
-
-        // act
-        var withoutFile = service.Predict(new byte[] { 1, 2, 3 }, "first.png");
-        modelInfoServiceMock.SetupGet(m => m.ModelChecksum).Returns("abc123");
-        var withFile = service.Predict(new byte[] { 1, 2, 3 }, "second.png");
-
-        // assert
-        Assert.Equal("green", withoutFile.PredictedLabel);
-        Assert.Equal(0.7f, withoutFile.PredictedScore);
-        Assert.NotNull(withoutFile.Scores);
-        Assert.Null(withoutFile.ModelInfo);
-        Assert.NotNull(withFile.ModelInfo);
-        Assert.Equal("abc123", withFile.ModelInfo.Checksum);
     }
 
     [Fact]
@@ -211,7 +163,7 @@ public class ImageClassificationServiceTests
         // arrange
         var loaded = new ModelBoundAdapter { Labels = new[] { "blue", "green" } };
         loaded.Returns("red", 0.1f, 0.2f, 0.7f);
-        SetupModelFile(new[] { "blue", "green" });
+        LoadedModelDescriptions.Set(loaded.Model, new LoadedModelDescription("model.zip", "abc123", "20260820.101010"));
         var service = new ImageClassificationService(loaded, modelInfoServiceMock.Object);
 
         // act

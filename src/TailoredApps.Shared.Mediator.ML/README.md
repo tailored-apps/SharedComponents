@@ -26,12 +26,13 @@ builder.Services.AddMediator(cfg =>
 
 builder.Services.AddPredictionEngine(engine =>
     engine.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool =>
-        pool.FromFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
+        pool.FromModelFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
 ```
 
 `AddPredictionEngine` registers `IImageClassificationService`, `IModelInfoService` and `IModelHelper` (scoped)
 and binds `ImageClassificationOptions`. `RegisterMachineLearningModel` adds the ML.NET `PredictionEnginePool`;
-where the model is loaded from is decided by the pool builder you configure (`FromFile` above), not by the options.
+where the model is loaded from is decided by the pool builder you configure (`FromModelFile` above), not by the
+options. `FromModelFile` is the loader of this library: it describes the model from the same bytes it loads it from.
 
 ## Usage
 
@@ -82,13 +83,14 @@ The `ImageClassification` section:
   content that does not start with a JPEG or PNG signature.
 - The returned `ImagePrediction` has `FileName`, `PredictedLabel` and `PredictedScore`, the score of every label
   in `Scores` and the description of the model in `ModelInfo`. Both belong to the model that made the
-  prediction: the labels are the ones the loaded model names its scores with, and the file at `ModelFilePath`
-  is described once for every loaded model, when that model is first used. A file replaced without the pool
-  reloading it (`watchForChanges: false`) therefore does not change what a prediction reports.
+  prediction: the labels are the ones the loaded model names its scores with, and the description (file name,
+  checksum, version) is recorded by `FromModelFile` when it loads the model, from the same bytes. Replacing
+  the file later does not change what the predictions of an already loaded model report; with
+  `watchForChanges` the pool loads the new file and its predictions carry the new description.
 - `Scores` is `null` when the model does not name its scores or the names do not match them one to one.
-  `ModelInfo` is `null` when `ModelFilePath` is not configured or cannot be read, when the pool replaced the
-  model while the prediction ran, and with your own `IPredictionEnginePoolAdapter` (the model behind it cannot
-  be told apart from the file). The prediction itself never depends on that file.
+  `ModelInfo` is `null` when the model was loaded in another way (the `FromFile` of ML.NET, a URI), when the
+  pool replaced the model while the prediction ran, and with your own `IPredictionEnginePoolAdapter`: in each
+  case no file can be proven to be the model that predicted.
 - `IImageClassificationService.GetModelInfo()` describes the file as it is now. Its labels come from the
   `Labels.txt` entry; a file saved without it (not trained with this library) gets the labels of the loaded model.
 - The checksum of a model file is computed once and again only when the file's size or write time changes.

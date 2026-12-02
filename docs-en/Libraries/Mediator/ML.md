@@ -41,12 +41,12 @@ builder.Services.AddPredictionEngine(config =>
 {
     config.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool =>
     {
-        pool.FromFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!);
+        pool.FromModelFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!);
     });
 });
 ```
 
-`AddPredictionEngine` registers `IImageClassificationService`, `IModelInfoService` and `IModelHelper` (scoped) and binds `ImageClassificationOptions`. It does not register the mediator handlers - that is what scanning the library assembly is for. `RegisterMachineLearningModel` adds the ML.NET `PredictionEnginePool`; where the model is loaded from is decided by the pool builder (`FromFile` above). Register the model without a name: predictions use the default model of the pool.
+`AddPredictionEngine` registers `IImageClassificationService`, `IModelInfoService` and `IModelHelper` (scoped) and binds `ImageClassificationOptions`. It does not register the mediator handlers - that is what scanning the library assembly is for. `RegisterMachineLearningModel` adds the ML.NET `PredictionEnginePool`; where the model is loaded from is decided by the pool builder (`FromModelFile` above). `FromModelFile(path, watchForChanges = true)` is the loader of this library: it describes the model (file name, checksum, version) from the same bytes it loads it from, which is what a prediction later reports in `ModelInfo`. Register the model without a name: predictions use the default model of the pool.
 
 The types live in the namespace `TailoredApps.Shared.Mediator.ImageClassification`, not under the package name.
 
@@ -115,9 +115,9 @@ public class ImageAnalysisController : ControllerBase
 
 Besides the winning label, the prediction carries the score of every label (`Scores`) and the description of the model that produced it (`ModelInfo`: name, checksum, version, labels) - enough to store with a file which model judged it and how.
 
-- **Both belong to the model that made the prediction.** The labels are the ones the loaded model names its scores with. The file at `ImageClassification:ModelFilePath` is described once for every loaded model, when that model is first used. When the file is replaced and the pool does not reload it (`watchForChanges: false`), predictions keep the labels and the description of the model that still makes them.
+- **Both belong to the model that made the prediction.** The labels are the ones the loaded model names its scores with. The description (file name, checksum, version) is recorded by `FromModelFile` when it loads the model, through the same open file, so it cannot be that of another file. Replacing the file later does not change what the predictions of an already loaded model report; with `watchForChanges` the pool loads the new file, and its predictions carry the new description.
 - **`Scores` is `null`** when the model does not name its scores or the names do not match them one to one.
-- **`ModelInfo` is `null`** when `ImageClassification:ModelFilePath` is not configured or the file cannot be read, when the pool replaced the model while the prediction ran, and with your own `IPredictionEnginePoolAdapter`, because the model behind it cannot be told apart from the file. The pool decides where the model is loaded from, so a prediction never depends on that file.
+- **`ModelInfo` is `null`** when the model was loaded in another way (the `FromFile` of ML.NET, a URI), when the pool replaced the model while the prediction ran, and with your own `IPredictionEnginePoolAdapter`. In each of these cases no file can be proven to be the model that predicted, and a description read from the configured path could belong to another file.
 - **`GetModelInfo()`** describes the file as it is now. Its labels come from the `Labels.txt` entry that training writes; a file saved without it (one not trained with this library) gets the labels of the loaded model.
 - **The checksum** of the model file is computed once and again only when the file's size or write time changes, so describing the model does not slow predictions down.
 
@@ -154,6 +154,7 @@ Training reads the files with the extension `.jpg` or `.png` from the source dir
 | `InMemoryImageData` | Class | Model input data: the image as `byte[]` |
 | `ImagePredictionScore` | Class | Raw model output: `Score` (per class), `PredictedLabel` |
 | `ImageClassificationOptions` | Class | Options bound from the `ImageClassification` section: `ModelFilePath`, `TrainingRoot`, `ModelsRoot`, `MaxImageBytes` |
+| `AddPredictionEngineExtension.FromModelFile<TData, TPrediction>` | Ext. method | Loads the default model of the pool from a file (optionally watching it) and records its description from the same bytes; required for `ImagePrediction.ModelInfo` |
 | `AddPredictionEngineExtension.AddPredictionEngine` | Ext. method | Registers `IImageClassificationService`, `IModelInfoService`, `IModelHelper` and the options in DI (not the mediator handlers) |
 | `PredictionEngineServiceConfiguration.RegisterMachineLearningModel<D, R>` | Method | Adds the ML.NET `PredictionEnginePool<D, R>` and its adapter; called inside `AddPredictionEngine` |
 
@@ -196,7 +197,7 @@ builder.Services.AddMediator(cfg =>
 });
 builder.Services.AddPredictionEngine(config =>
     config.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool =>
-        pool.FromFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
+        pool.FromModelFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
 ```
 
 ### What gets configured
@@ -239,6 +240,7 @@ var result = await _mediator.Send(new TrainImageClassificationModel
 - The `ImageClassification` configuration section is required — a missing section throws `InvalidOperationException` when the options are first used
 - The model version and labels are stored in the archive as separate `Version.txt` and `Labels.txt` entries
 - Scores and ModelInfo of a prediction describe the model that made it, not the current content of the model file
+- Load the model with pool.FromModelFile(path): with the FromFile of ML.NET a prediction has no ModelInfo
 - GetModelInfo() describes the file; without `Labels.txt` (a model not trained with this library) its labels come from the loaded model
 - Check ImagePrediction.Scores and ImagePrediction.ModelInfo for null before using them
 - Training folder: each subfolder = one class, folder name = label

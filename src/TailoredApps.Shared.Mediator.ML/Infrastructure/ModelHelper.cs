@@ -107,11 +107,31 @@ public class ModelHelper : IModelHelper
             return known.Checksum;
         }
 
-        using var md5 = MD5.Create();
         using var stream = File.OpenRead(modelFilePath);
-        var checksum = BitConverter.ToString(md5.ComputeHash(stream)).Replace("-", string.Empty).ToLower();
+        var checksum = ComputeChecksum(stream);
         checksums[file.FullName] = (file.Length, file.LastWriteTimeUtc, checksum);
         return checksum;
+    }
+
+    // The lowercase MD5 of everything from the current position of the stream to its end.
+    internal static string ComputeChecksum(Stream stream)
+    {
+        using var md5 = MD5.Create();
+        return BitConverter.ToString(md5.ComputeHash(stream)).Replace("-", string.Empty).ToLower();
+    }
+
+    // The version entry of a model archive, or UNKNOWN when it has none. The stream stays open.
+    internal static string ReadVersion(Stream stream)
+    {
+        using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+        ZipArchiveEntry? zipArchiveEntry = archive.GetEntry(versionFileName);
+        if (zipArchiveEntry != null)
+        {
+            using StreamReader streamReader = new StreamReader(zipArchiveEntry.Open());
+            return streamReader.ReadLine() ?? "UNKNOWN";
+        }
+
+        return "UNKNOWN";
     }
 
     /// <summary>
@@ -126,13 +146,7 @@ public class ModelHelper : IModelHelper
         try
         {
             using FileStream fileStream = OpenForReading(modelFilePath);
-            using ZipArchive archive = new ZipArchive(fileStream, ZipArchiveMode.Read);
-            ZipArchiveEntry? zipArchiveEntry = archive.GetEntry(versionFileName);
-            if (zipArchiveEntry != null)
-            {
-                using StreamReader streamReader = new StreamReader(zipArchiveEntry.Open());
-                return streamReader.ReadLine() ?? "UNKNOWN";
-            }
+            return ReadVersion(fileStream);
         }
         catch (Exception)
         {

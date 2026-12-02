@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text;
 using Microsoft.ML;
 using Microsoft.ML.Data;
@@ -22,11 +20,6 @@ public class ImageClassificationService : IImageClassificationService
 {
     private readonly IPredictionEnginePoolAdapter<InMemoryImageData, ImagePredictionScore> predictionEnginePool;
     private readonly IModelInfoService modelInfoService;
-
-    // The description of the model file, kept for as long as the loaded model it was read for lives. When the
-    // file is replaced and the pool does not reload it, predictions keep the description of the model that
-    // still makes them instead of taking on that of the new file.
-    private static readonly ConditionalWeakTable<object, ModelFileDescription> descriptions = new();
 
     /// <summary>
     /// Initializes a new instance of <see cref="ImageClassificationService"/>.
@@ -68,13 +61,13 @@ public class ImageClassificationService : IImageClassificationService
     /// </returns>
     /// <remarks>
     /// Both belong to the model that made the prediction, not to whatever the model file holds at that moment.
-    /// The labels are the ones the loaded model names its scores with, and the file is described once for every
-    /// loaded model, when that model is first used.
+    /// The labels are the ones the loaded model names its scores with. The description is the one recorded
+    /// when that model was loaded, from the same bytes, by a pool configured with <c>FromModelFile</c>.
     /// <see cref="ImagePrediction.Scores"/> is <see langword="null"/> when the model does not name its scores or
     /// the names do not match the scores one to one. <see cref="ImagePrediction.ModelInfo"/> is
-    /// <see langword="null"/> when <c>ImageClassification:ModelFilePath</c> is not configured, the file cannot be
-    /// read, the pool replaced the model while the prediction ran, or the adapter is not the one this library
-    /// registers, because the model behind another adapter cannot be told apart from the file.
+    /// <see langword="null"/> when the model was loaded in another way (the <c>FromFile</c> of ML.NET, a URI),
+    /// when the pool replaced the model while the prediction ran, and when the adapter is not the one this
+    /// library registers: in each of these cases no file can be proven to be the model that predicted.
     /// </remarks>
     public ImagePrediction Predict(byte[] image, string? fileName)
     {
@@ -103,7 +96,7 @@ public class ImageClassificationService : IImageClassificationService
             PredictedScore = scores.Max(),
             FileName = fileName,
             PredictedLabel = prediction.PredictedLabel,
-            ModelInfo = model == null ? null : DescribeModel(model, labels),
+            ModelInfo = DescribeModel(model, labels),
             Scores = MapScores(labels, scores)
         }
         ;
@@ -124,26 +117,11 @@ public class ImageClassificationService : IImageClassificationService
         return predictionEnginePool.GetLabels() ?? Array.Empty<string>();
     }
 
-    private ModelInfo? DescribeModel(object model, string[] labels)
+    private static ModelInfo? DescribeModel(object? model, string[] labels)
     {
-        var path = modelInfoService.ModelFilePath;
-        if (string.IsNullOrWhiteSpace(path))
+        if (model == null || !LoadedModelDescriptions.TryGet(model, out var description))
         {
             return null;
-        }
-
-        if (!descriptions.TryGetValue(model, out var description) || !string.Equals(description.Path, path, StringComparison.Ordinal))
-        {
-            try
-            {
-                description = new ModelFileDescription(path, modelInfoService.ModelFileName, modelInfoService.ModelChecksum, modelInfoService.ModelVersion);
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                return null;
-            }
-
-            descriptions.AddOrUpdate(model, description);
         }
 
         return new ModelInfo(description.Name, description.Checksum, description.Version, labels);
@@ -166,25 +144,6 @@ public class ImageClassificationService : IImageClassificationService
         }
 
         return result;
-    }
-
-    private sealed class ModelFileDescription
-    {
-        public ModelFileDescription(string path, string? name, string checksum, string version)
-        {
-            Path = path;
-            Name = name;
-            Checksum = checksum;
-            Version = version;
-        }
-
-        public string Path { get; }
-
-        public string? Name { get; }
-
-        public string Checksum { get; }
-
-        public string Version { get; }
     }
 
     /// <summary>

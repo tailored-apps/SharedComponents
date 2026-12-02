@@ -152,7 +152,7 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
         if (imageClassification)
         {
             services.AddPredictionEngine(engine =>
-                engine.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool => pool.FromFile(imageModel!)));
+                engine.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool => pool.FromModelFile(imageModel!)));
         }
 
         // ── Email: messages built from templates; the console provider prints them instead of sending ───────
