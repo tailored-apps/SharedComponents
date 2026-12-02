@@ -22,6 +22,9 @@ This allows you to receive messages from an Office 365 mailbox without storing a
 dotnet add package TailoredApps.Shared.Email.Office365
 ```
 
+!!! note "Dependencies"
+    Since 2.1.2 the package depends on `Microsoft.Identity.Web.Certificate` (the certificate description and its loading) and MSAL, not on the whole `Microsoft.Identity.Web`. An application no longer receives `Microsoft.AspNetCore.Authentication.JwtBearer`, `Microsoft.AspNetCore.Authentication.OpenIdConnect` or `Microsoft.AspNetCore.DataProtection` through it. An application that uses `Microsoft.Identity.Web` or `JwtBearer` itself has to reference them on its own.
+
 ---
 
 ## DI registration

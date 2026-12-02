@@ -22,6 +22,9 @@ Dzięki temu możesz odbierać wiadomości ze skrzynki Office 365 bez przechowyw
 dotnet add package TailoredApps.Shared.Email.Office365
 ```
 
+!!! note "Zależności"
+    Od wersji 2.1.2 paczka zależy od `Microsoft.Identity.Web.Certificate` (opis certyfikatu i jego ładowanie) oraz MSAL, a nie od całego `Microsoft.Identity.Web`. Aplikacja nie dostaje już przez nią paczek `Microsoft.AspNetCore.Authentication.JwtBearer`, `Microsoft.AspNetCore.Authentication.OpenIdConnect` ani `Microsoft.AspNetCore.DataProtection`. Jeżeli aplikacja sama korzysta z `Microsoft.Identity.Web` albo z `JwtBearer`, musi mieć do nich własną referencję.
+
 ---
 
 ## Rejestracja w DI
