@@ -21,7 +21,7 @@
 		<PackageVersion Include="MediatR" Version="12.5.0" />
 		<PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.14" />
 		<PackageVersion Include="Microsoft.Extensions.ML" Version="5.0.1" />
-		<PackageVersion Include="Microsoft.Identity.Web" Version="4.18.0" />
+		<PackageVersion Include="Microsoft.Identity.Web.Certificate" Version="4.18.0" />
 		<PackageVersion Include="Microsoft.ML" Version="5.0.1" />
 		<PackageVersion Include="Microsoft.ML.AutoML" Version="0.23.1" />
 		<PackageVersion Include="Microsoft.ML.ImageAnalytics" Version="5.0.1" />

@@ -43,6 +43,8 @@ public class Office365EmailProvider : IEmailProvider
         bool isUsingClientSecret = IsAppUsingClientSecret(options.Value);
 
         // Even if this is a console application here, a daemon application is a confidential client application
+        // The provider is registered as transient: the token cache is shared by every instance in the process,
+        // so a new instance does not ask for a new token.
         IConfidentialClientApplication app;
 
         if (isUsingClientSecret)
@@ -51,6 +53,7 @@ public class Office365EmailProvider : IEmailProvider
             app = ConfidentialClientApplicationBuilder.Create(options.Value.ClientId)
                 .WithClientSecret(options.Value.ClientSecret)
                 .WithAuthority(new Uri(options.Value.Authority))
+                .WithCacheOptions(CacheOptions.EnableSharedCacheOptions)
                 .Build();
         }
 
@@ -64,10 +67,9 @@ public class Office365EmailProvider : IEmailProvider
             app = ConfidentialClientApplicationBuilder.Create(options.Value.ClientId)
                 .WithCertificate(options.Value.Certificate.Certificate)
                 .WithAuthority(new Uri(options.Value.Authority))
+                .WithCacheOptions(CacheOptions.EnableSharedCacheOptions)
                 .Build();
         }
-
-        app.AddInMemoryTokenCache();
 
         confidentialClientApplication = app;
     }
@@ -116,7 +118,7 @@ public class Office365EmailProvider : IEmailProvider
             ?? throw new InvalidOperationException($"'{AuthenticationConfig.ConfigurationKey}:MailBox' is not configured.");
         var oauth2 = new SaslMechanismOAuth2(mailBox, authToken.AccessToken);
 
-        using (var client = new ImapClient())
+        using (var client = CreateImapClient(options.Value))
         {
             await client.ConnectAsync("outlook.office365.com", 993, SecureSocketOptions.SslOnConnect);
             await client.AuthenticateAsync(oauth2);
@@ -141,6 +143,12 @@ public class Office365EmailProvider : IEmailProvider
             await client.DisconnectAsync(true);
         }
         return response;
+    }
+
+    /// <summary>Creates the IMAP client with the certificate checks the configuration asks for.</summary>
+    internal static ImapClient CreateImapClient(AuthenticationConfig config)
+    {
+        return new ImapClient { CheckCertificateRevocation = config.CheckCertificateRevocation };
     }
 
     /// <summary>
@@ -274,5 +282,6 @@ public class Office365EmailConfigureOptions : IConfigureOptions<AuthenticationCo
         options.MailBox = section.MailBox;
         options.ClientSecret = section.ClientSecret;
         options.Certificate = section.Certificate;
+        options.CheckCertificateRevocation = section.CheckCertificateRevocation;
     }
 }
