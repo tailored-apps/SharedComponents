@@ -22,6 +22,9 @@ Dzięki temu możesz odbierać wiadomości ze skrzynki Office 365 bez przechowyw
 dotnet add package TailoredApps.Shared.Email.Office365
 ```
 
+!!! note "Antywirus lub proxy skanujące szyfrowaną pocztę"
+    Program, który przepisuje połączenie IMAP (Norton, firmowe proxy TLS), przedstawia certyfikat bez listy odwołań i połączenie kończy się błędem `SslHandshakeException`: nie da się sprawdzić odwołania certyfikatu. Na takim hoście ustaw `Mail:Providers:Office365:CheckCertificateRevocation` na `false` (od 2.1.2). Łańcuch certyfikatu i nazwa hosta są nadal weryfikowane; nigdzie indziej tej opcji nie wyłączaj.
+
 !!! note "Zależności"
     Od wersji 2.1.2 paczka zależy od `Microsoft.Identity.Web.Certificate` (opis certyfikatu i jego ładowanie) oraz MSAL, a nie od całego `Microsoft.Identity.Web`. Aplikacja nie dostaje już przez nią paczek `Microsoft.AspNetCore.Authentication.JwtBearer`, `Microsoft.AspNetCore.Authentication.OpenIdConnect` ani `Microsoft.AspNetCore.DataProtection`. Jeżeli aplikacja sama korzysta z `Microsoft.Identity.Web` albo z `JwtBearer`, musi mieć do nich własną referencję.
 
@@ -114,6 +117,7 @@ public class MailboxMonitorService
 | `AuthenticationConfig.MailBox` | Właściwość | Adres skrzynki do obsługi |
 | `AuthenticationConfig.ClientSecret` | Właściwość | Sekret klienta (alternatywa dla certyfikatu) |
 | `AuthenticationConfig.Certificate` | Właściwość | Certyfikat (`CertificateDescription`) |
+| `AuthenticationConfig.CheckCertificateRevocation` | Właściwość | Wymaga sprawdzenia odwołania certyfikatu serwera IMAP (domyślnie `true`, od 2.1.2) |
 | `Office365EmailProviderExtensions.RegisterOffice365Provider` | Metoda ext. | Rejestruje provider w DI |
 
 ---
@@ -163,6 +167,7 @@ var messages = await _emailProvider.GetMail(
 - ApiUrl jest wiązane, ale nieużywane; host IMAP (outlook.office365.com:993) nie jest konfigurowalny
 - Wymaga uprawnień aplikacyjnych IMAP.AccessAsApp w Azure AD
 - Tokeny OAuth2 są automatycznie cache'owane przez MSAL
+- CheckCertificateRevocation zostaw na true; ustaw false tylko tam, gdzie antywirus lub firmowe proxy przepisuje połączenie IMAP (jego certyfikat nie ma listy odwołań). Nigdy nie wyłączaj weryfikacji certyfikatu
 - Sekcja konfiguracji: "Mail:Providers:Office365"
 - Ogranicz aplikację Azure AD polityką Application Access Policy do konkretnych skrzynek
 ````

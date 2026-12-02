@@ -118,7 +118,7 @@ public class Office365EmailProvider : IEmailProvider
             ?? throw new InvalidOperationException($"'{AuthenticationConfig.ConfigurationKey}:MailBox' is not configured.");
         var oauth2 = new SaslMechanismOAuth2(mailBox, authToken.AccessToken);
 
-        using (var client = new ImapClient())
+        using (var client = CreateImapClient(options.Value))
         {
             await client.ConnectAsync("outlook.office365.com", 993, SecureSocketOptions.SslOnConnect);
             await client.AuthenticateAsync(oauth2);
@@ -143,6 +143,12 @@ public class Office365EmailProvider : IEmailProvider
             await client.DisconnectAsync(true);
         }
         return response;
+    }
+
+    /// <summary>Creates the IMAP client with the certificate checks the configuration asks for.</summary>
+    internal static ImapClient CreateImapClient(AuthenticationConfig config)
+    {
+        return new ImapClient { CheckCertificateRevocation = config.CheckCertificateRevocation };
     }
 
     /// <summary>
@@ -276,5 +282,6 @@ public class Office365EmailConfigureOptions : IConfigureOptions<AuthenticationCo
         options.MailBox = section.MailBox;
         options.ClientSecret = section.ClientSecret;
         options.Certificate = section.Certificate;
+        options.CheckCertificateRevocation = section.CheckCertificateRevocation;
     }
 }
