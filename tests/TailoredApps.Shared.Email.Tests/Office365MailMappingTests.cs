@@ -226,5 +226,41 @@ public class Office365MailMappingTests
         var options = provider.GetRequiredService<IOptions<AuthenticationConfig>>().Value;
         Assert.Equal("mailbox@contoso.com", options.MailBox);
         Assert.Equal("https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555", options.Authority);
+        Assert.True(options.CheckCertificateRevocation);
+    }
+
+    [Fact]
+    public void When_Revocation_Check_Is_Not_Configured_Should_Require_It_On_The_Imap_Client()
+    {
+        // act
+        using var client = Office365EmailProvider.CreateImapClient(new AuthenticationConfig());
+
+        // assert
+        Assert.True(client.CheckCertificateRevocation);
+    }
+
+    [Fact]
+    public void When_Revocation_Check_Is_Turned_Off_In_Configuration_Should_Not_Require_It_On_The_Imap_Client()
+    {
+        // arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string>
+        {
+            ["Mail:Providers:Office365:Tenant"] = "11111111-2222-3333-4444-555555555555",
+            ["Mail:Providers:Office365:ClientId"] = "99999999-8888-7777-6666-555555555555",
+            ["Mail:Providers:Office365:ClientSecret"] = "real-looking-client-secret",
+            ["Mail:Providers:Office365:MailBox"] = "mailbox@contoso.com",
+            ["Mail:Providers:Office365:CheckCertificateRevocation"] = "false",
+        }).Build());
+        services.RegisterOffice365Provider();
+        using var provider = services.BuildServiceProvider();
+
+        // act
+        var options = provider.GetRequiredService<IOptions<AuthenticationConfig>>().Value;
+        using var client = Office365EmailProvider.CreateImapClient(options);
+
+        // assert
+        Assert.False(options.CheckCertificateRevocation);
+        Assert.False(client.CheckCertificateRevocation);
     }
 }

@@ -22,6 +22,12 @@ This allows you to receive messages from an Office 365 mailbox without storing a
 dotnet add package TailoredApps.Shared.Email.Office365
 ```
 
+!!! note "Antivirus or proxy that scans encrypted mail"
+    A product that re-signs the IMAP connection (Norton, a corporate TLS proxy) presents a certificate without a revocation list, and the connection fails with `SslHandshakeException`: the revocation status cannot be checked. Set `Mail:Providers:Office365:CheckCertificateRevocation` to `false` on such a host (since 2.1.2). The certificate chain and the host name are still verified; do not turn it off anywhere else.
+
+!!! note "Dependencies"
+    Since 2.1.2 the package depends on `Microsoft.Identity.Web.Certificate` (the certificate description and its loading) and MSAL, not on the whole `Microsoft.Identity.Web`. An application no longer receives `Microsoft.AspNetCore.Authentication.JwtBearer`, `Microsoft.AspNetCore.Authentication.OpenIdConnect` or `Microsoft.AspNetCore.DataProtection` through it. An application that uses `Microsoft.Identity.Web` or `JwtBearer` itself has to reference them on its own.
+
 ---
 
 ## DI registration
@@ -112,6 +118,7 @@ public class MailboxMonitorService
 | `AuthenticationConfig.MailBox` | Property | Address of the mailbox to work with |
 | `AuthenticationConfig.ClientSecret` | Property | Client secret (alternative to the certificate) |
 | `AuthenticationConfig.Certificate` | Property | Certificate (`CertificateDescription`) |
+| `AuthenticationConfig.CheckCertificateRevocation` | Property | Require the revocation status of the IMAP server certificate (default `true`, since 2.1.2) |
 | `Office365EmailProviderExtensions.RegisterOffice365Provider` | Ext. method | Registers the provider in DI |
 
 ---
@@ -163,6 +170,7 @@ var messages = await _emailProvider.GetMail(
 - When the caller can give up (an aborted HTTP request, a host shutting down), inject Office365EmailProvider and use the GetMail(folder, sender, recipent, fromLast, cancellationToken) overload
 - Requires the IMAP.AccessAsApp application permission in Azure AD
 - OAuth2 tokens are cached automatically by MSAL
+- Leave CheckCertificateRevocation at true; set it to false only when an antivirus or a corporate proxy re-signs the IMAP connection (its certificate has no revocation list). Never turn certificate validation off
 - Configuration section: "Mail:Providers:Office365"
 - Restrict the Azure AD application to specific mailboxes with an Application Access Policy
 ````

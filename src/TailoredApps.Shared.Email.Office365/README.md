@@ -56,8 +56,9 @@ The `Mail:Providers:Office365` section, bound to `AuthenticationConfig`:
 | `Tenant` | Tenant id or a domain of the tenant | none |
 | `ClientId` | Application (client) id of the app registration | none |
 | `ClientSecret` | Client secret; used when it is set | none |
-| `Certificate` | A `CertificateDescription` (Microsoft.Identity.Web); used when there is no client secret | none |
+| `Certificate` | A `CertificateDescription` (Microsoft.Identity.Web.Certificate); used when there is no client secret | none |
 | `MailBox` | Address of the mailbox to read | none |
+| `CheckCertificateRevocation` | Require the revocation status of the IMAP server certificate. Turn off only behind an antivirus or proxy that re-signs the connection | `true` |
 | `Instance` | Authority format; `{0}` is replaced with `Tenant` | `https://login.microsoftonline.com/{0}` |
 | `ApiUrl` | Bound, but not used by the provider | `https://graph.microsoft.com/` |
 

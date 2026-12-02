@@ -30,7 +30,7 @@
 		<PackageVersion Include="MudBlazor" Version="9.*" />
 		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
 		<PackageVersion Include="Microsoft.Extensions.ML" Version="6.0.0" />
-		<PackageVersion Include="Microsoft.Identity.Web" Version="4.18.0" />
+		<PackageVersion Include="Microsoft.Identity.Web.Certificate" Version="4.18.0" />
 		<PackageVersion Include="Microsoft.ML" Version="6.0.0" />
 		<PackageVersion Include="Microsoft.ML.AutoML" Version="0.24.0" />
 		<PackageVersion Include="Microsoft.ML.ImageAnalytics" Version="6.0.0" />
