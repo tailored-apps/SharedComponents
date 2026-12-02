@@ -43,6 +43,8 @@ public class Office365EmailProvider : IEmailProvider
         bool isUsingClientSecret = IsAppUsingClientSecret(options.Value);
 
         // Even if this is a console application here, a daemon application is a confidential client application
+        // The provider is registered as transient: the token cache is shared by every instance in the process,
+        // so a new instance does not ask for a new token.
         IConfidentialClientApplication app;
 
         if (isUsingClientSecret)
@@ -51,6 +53,7 @@ public class Office365EmailProvider : IEmailProvider
             app = ConfidentialClientApplicationBuilder.Create(options.Value.ClientId)
                 .WithClientSecret(options.Value.ClientSecret)
                 .WithAuthority(new Uri(options.Value.Authority))
+                .WithCacheOptions(CacheOptions.EnableSharedCacheOptions)
                 .Build();
         }
 
@@ -64,10 +67,9 @@ public class Office365EmailProvider : IEmailProvider
             app = ConfidentialClientApplicationBuilder.Create(options.Value.ClientId)
                 .WithCertificate(options.Value.Certificate.Certificate)
                 .WithAuthority(new Uri(options.Value.Authority))
+                .WithCacheOptions(CacheOptions.EnableSharedCacheOptions)
                 .Build();
         }
-
-        app.AddInMemoryTokenCache();
 
         confidentialClientApplication = app;
     }

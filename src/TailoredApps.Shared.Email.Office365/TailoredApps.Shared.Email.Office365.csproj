@@ -15,7 +15,7 @@
 	<ItemGroup>
 	  <PackageReference Include="MailKit" />
 	  <PackageReference Include="MimeKit" />
-	  <PackageReference Include="Microsoft.Identity.Web" />
+	  <PackageReference Include="Microsoft.Identity.Web.Certificate" />
 	</ItemGroup>
 
 	<ItemGroup>
