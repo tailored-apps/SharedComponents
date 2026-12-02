@@ -115,9 +115,10 @@ public class ImageAnalysisController : ControllerBase
 
 Besides the winning label, the prediction carries the score of every label (`Scores`) and the description of the model that produced it (`ModelInfo`: name, checksum, version, labels) - enough to store with a file which model judged it and how.
 
-- **Labels** are read from the `Labels.txt` entry that training writes into the model file. A model saved without it (one not trained with this library) gets its labels from the loaded model, in the order of its scores.
-- **`Scores` is `null`** when the labels are not known or do not match the scores one to one.
-- **`ModelInfo` is `null`** when `ImageClassification:ModelFilePath` is not configured or the file cannot be read. The pool decides where the model is loaded from, so a prediction does not depend on that file.
+- **Both belong to the model that made the prediction.** The labels are the ones the loaded model names its scores with. The file at `ImageClassification:ModelFilePath` is described once for every loaded model, when that model is first used. When the file is replaced and the pool does not reload it (`watchForChanges: false`), predictions keep the labels and the description of the model that still makes them.
+- **`Scores` is `null`** when the model does not name its scores or the names do not match them one to one.
+- **`ModelInfo` is `null`** when `ImageClassification:ModelFilePath` is not configured or the file cannot be read, when the pool replaced the model while the prediction ran, and with your own `IPredictionEnginePoolAdapter`, because the model behind it cannot be told apart from the file. The pool decides where the model is loaded from, so a prediction never depends on that file.
+- **`GetModelInfo()`** describes the file as it is now. Its labels come from the `Labels.txt` entry that training writes; a file saved without it (one not trained with this library) gets the labels of the loaded model.
 - **The checksum** of the model file is computed once and again only when the file's size or write time changes, so describing the model does not slow predictions down.
 
 ### Model training
@@ -149,7 +150,7 @@ Training reads the files with the extension `.jpg` or `.png` from the source dir
 | `IImageClassificationService` | Interface | `Predict(byte[], fileName)`, `Train(images, folder, dest)`, `GetModelInfo()` |
 | `IPredictionEnginePoolAdapter<TData, TPred>` | Interface | Abstraction over the ML.NET `PredictionEnginePool` |
 | `ModelInfo` | Class | Model metadata: name, checksum, version, labels |
-| `ImagePrediction` | Class | Prediction result: `PredictedLabel`, `PredictedScore`, `FileName`, `Scores` (label -> score for every label; `null` when the labels are not known) and `ModelInfo` (`null` when `ModelFilePath` is not configured or unreadable) |
+| `ImagePrediction` | Class | Prediction result: `PredictedLabel`, `PredictedScore`, `FileName`, `Scores` (label -> score for every label; `null` when the model does not name its scores) and `ModelInfo` (the model that made the prediction; `null` when it cannot be described) |
 | `InMemoryImageData` | Class | Model input data: the image as `byte[]` |
 | `ImagePredictionScore` | Class | Raw model output: `Score` (per class), `PredictedLabel` |
 | `ImageClassificationOptions` | Class | Options bound from the `ImageClassification` section: `ModelFilePath`, `TrainingRoot`, `ModelsRoot`, `MaxImageBytes` |
@@ -217,8 +218,8 @@ var result = await _mediator.Send(new ClassifyImage
 });
 // result.ImagePrediction.PredictedLabel  — the predicted class
 // result.ImagePrediction.PredictedScore  — confidence (0-1)
-// result.ImagePrediction.Scores          — label -> score for every label; null when the labels are not known
-// result.ImagePrediction.ModelInfo       — Name, Checksum, Version, Labels; null without a readable ModelFilePath
+// result.ImagePrediction.Scores          — label -> score for every label; null when the model does not name its scores
+// result.ImagePrediction.ModelInfo       — Name, Checksum, Version, Labels of the model that predicted; null when it cannot be described
 ```
 
 ### Model training
@@ -237,7 +238,8 @@ var result = await _mediator.Send(new TrainImageClassificationModel
 - The model must be a ZIP file (ML.NET format)
 - The `ImageClassification` configuration section is required — a missing section throws `InvalidOperationException` when the options are first used
 - The model version and labels are stored in the archive as separate `Version.txt` and `Labels.txt` entries
-- A model without `Labels.txt` (not trained with this library) gets its labels from the loaded model
+- Scores and ModelInfo of a prediction describe the model that made it, not the current content of the model file
+- GetModelInfo() describes the file; without `Labels.txt` (a model not trained with this library) its labels come from the loaded model
 - Check ImagePrediction.Scores and ImagePrediction.ModelInfo for null before using them
 - Training folder: each subfolder = one class, folder name = label
 - PredictionEnginePool is thread-safe — safe for concurrent use

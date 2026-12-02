@@ -80,10 +80,16 @@ The `ImageClassification` section:
 - `ClassifyImage` throws `ArgumentException` for empty content, for content over `MaxImageBytes` and for
   content that does not start with a JPEG or PNG signature.
 - The returned `ImagePrediction` has `FileName`, `PredictedLabel` and `PredictedScore`, the score of every label
-  in `Scores` and the description of the model in `ModelInfo`. Labels come from the `Labels.txt` entry of the
-  model file; a model saved without it (not trained with this library) gets them from the loaded model.
-  `Scores` is `null` when the labels are not known or do not match the scores one to one. `ModelInfo` is `null`
-  when `ModelFilePath` is not configured or the file cannot be read; the prediction itself does not need it.
+  in `Scores` and the description of the model in `ModelInfo`. Both belong to the model that made the
+  prediction: the labels are the ones the loaded model names its scores with, and the file at `ModelFilePath`
+  is described once for every loaded model, when that model is first used. A file replaced without the pool
+  reloading it (`watchForChanges: false`) therefore does not change what a prediction reports.
+- `Scores` is `null` when the model does not name its scores or the names do not match them one to one.
+  `ModelInfo` is `null` when `ModelFilePath` is not configured or cannot be read, when the pool replaced the
+  model while the prediction ran, and with your own `IPredictionEnginePoolAdapter` (the model behind it cannot
+  be told apart from the file). The prediction itself never depends on that file.
+- `IImageClassificationService.GetModelInfo()` describes the file as it is now. Its labels come from the
+  `Labels.txt` entry; a file saved without it (not trained with this library) gets the labels of the loaded model.
 - The checksum of a model file is computed once and again only when the file's size or write time changes.
 - Training paths are resolved against `TrainingRoot` and `ModelsRoot`. A path outside its root throws
   `ArgumentException`; a root that is not configured throws `InvalidOperationException`.

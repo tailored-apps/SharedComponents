@@ -3,9 +3,11 @@ using System.IO;
 using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.ML;
+using Microsoft.Extensions.Options;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using TailoredApps.Shared.MediatR.ImageClassification.Infrastructure;
+using TailoredApps.Shared.MediatR.ImageClassification.Interfaces.Domain.Models;
 using TailoredApps.Shared.MediatR.ImageClassification.Interfaces.Infrastructure;
 using Xunit;
 
@@ -79,6 +81,62 @@ public class PredictionEnginePoolAdapterTests : IDisposable
         Assert.Empty(labels);
     }
 
+    [Fact]
+    public void When_Predicting_With_The_Model_Should_Return_The_Labels_And_The_Model_Of_The_Engine()
+    {
+        // arrange
+        using var provider = BuildProvider<ColorPrediction>(SaveClassifier());
+        var sut = (IModelBoundPredictionEngine<ColorSample, ColorPrediction>)
+            provider.GetRequiredService<IPredictionEnginePoolAdapter<ColorSample, ColorPrediction>>();
+
+        // act
+        var first = sut.PredictWithModel(new ColorSample { Red = 0.95f, Green = 0.1f, Blue = 0.05f });
+        var second = sut.PredictWithModel(new ColorSample { Red = 0.05f, Green = 0.9f, Blue = 0.1f });
+
+        // assert
+        Assert.Equal("red", first.Prediction.PredictedLabel);
+        Assert.Equal("green", second.Prediction.PredictedLabel);
+        Assert.Equal(new[] { "blue", "green", "red" }, first.Labels);
+        Assert.NotNull(first.Model);
+        Assert.Same(first.Model, second.Model);
+    }
+
+    [Fact]
+    public void When_Model_File_Is_Replaced_Without_A_Reload_Prediction_Should_Keep_Labels_And_Description_Of_The_Loaded_Model()
+    {
+        // arrange: a model of colours is loaded once; the pool does not watch its file
+        var path = SaveFileNameClassifier("model.zip", "blue", "green", "red");
+        var modelHelper = new ModelHelper();
+        var loadedVersion = modelHelper.AddVersion(path);
+        var loadedChecksum = modelHelper.GetChecksum(path);
+
+        var services = new ServiceCollection();
+        services.AddPredictionEnginePool<InMemoryImageData, ImagePredictionScore>()
+            .FromFile(path, watchForChanges: false)
+            .AddAdapter();
+        using var provider = services.BuildServiceProvider();
+        var adapter = provider.GetRequiredService<IPredictionEnginePoolAdapter<InMemoryImageData, ImagePredictionScore>>();
+        var options = Options.Create(new ImageClassificationOptions { ModelFilePath = path });
+        var sut = new ImageClassificationService(adapter, new ModelInfoService(options, modelHelper));
+        var before = sut.Predict(new byte[] { 1 }, "red-7.png");
+
+        // act: a model of shapes, with as many labels, takes the file's place
+        SaveFileNameClassifier("model.zip", "circle", "square", "triangle");
+        modelHelper.AddLabels(path, new[] { "circle", "square", "triangle" });
+        var after = sut.Predict(new byte[] { 1 }, "red-8.png");
+
+        // assert: the scores still belong to the colours, and so does the description
+        Assert.NotEqual(loadedChecksum, modelHelper.GetChecksum(path));
+        Assert.Equal("red", before.PredictedLabel);
+        Assert.Equal("red", after.PredictedLabel);
+        Assert.Equal(new[] { "blue", "green", "red" }, after.Scores.Keys.ToArray());
+        Assert.Equal(after.PredictedScore, after.Scores["red"]);
+        Assert.Equal(loadedChecksum, before.ModelInfo.Checksum);
+        Assert.Equal(loadedChecksum, after.ModelInfo.Checksum);
+        Assert.Equal(loadedVersion, after.ModelInfo.Version);
+        Assert.Equal(new[] { "blue", "green", "red" }, after.ModelInfo.Labels);
+    }
+
     private ServiceProvider BuildProvider<TPrediction>(string modelPath) where TPrediction : class, new()
     {
         var services = new ServiceCollection();
@@ -110,6 +168,24 @@ public class PredictionEnginePoolAdapterTests : IDisposable
             .Append(mlContext.Regression.Trainers.Sdca(nameof(ColorSample.Brightness), "Features"));
 
         return Save(mlContext, pipeline.Fit(data), data.Schema, "regression.zip");
+    }
+
+    // A classifier over the input type of the library, small enough to train in a test: it tells the label
+    // from the file name and ignores the image bytes.
+    private string SaveFileNameClassifier(string fileName, params string[] labels)
+    {
+        var mlContext = new MLContext(seed: 1);
+        var samples = labels
+            .SelectMany(label => Enumerable.Range(0, 30).Select(i => new InMemoryImageData(new byte[] { 1 }, label, $"{label}-{i}.png")))
+            .ToArray();
+        var data = mlContext.Data.LoadFromEnumerable(samples);
+        var pipeline = mlContext.Transforms.Conversion
+            .MapValueToKey("LabelAsKey", nameof(InMemoryImageData.Label), keyOrdinality: Microsoft.ML.Transforms.ValueToKeyMappingEstimator.KeyOrdinality.ByValue)
+            .Append(mlContext.Transforms.Text.FeaturizeText("Features", nameof(InMemoryImageData.FileName)))
+            .Append(mlContext.MulticlassClassification.Trainers.SdcaMaximumEntropy("LabelAsKey", "Features"))
+            .Append(mlContext.Transforms.Conversion.MapKeyToValue("PredictedLabel", "PredictedLabel"));
+
+        return Save(mlContext, pipeline.Fit(data), data.Schema, fileName);
     }
 
     private string Save(MLContext mlContext, ITransformer model, DataViewSchema schema, string fileName)
