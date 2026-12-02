@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Microsoft.ML;
 using Microsoft.ML.Data;
@@ -21,6 +23,11 @@ public class ImageClassificationService : IImageClassificationService
     private readonly IPredictionEnginePoolAdapter<InMemoryImageData, ImagePredictionScore> predictionEnginePool;
     private readonly IModelInfoService modelInfoService;
 
+    // The description of the model file, kept for as long as the loaded model it was read for lives. When the
+    // file is replaced and the pool does not reload it, predictions keep the description of the model that
+    // still makes them instead of taking on that of the new file.
+    private static readonly ConditionalWeakTable<object, ModelFileDescription> descriptions = new();
+
     /// <summary>
     /// Initializes a new instance of <see cref="ImageClassificationService"/>.
     /// </summary>
@@ -36,13 +43,17 @@ public class ImageClassificationService : IImageClassificationService
     /// Retrieves metadata about the currently loaded ML model.
     /// </summary>
     /// <returns>A <see cref="ModelInfo"/> object containing the model's name, checksum, version, and labels.</returns>
+    /// <remarks>
+    /// The labels come from the <c>Labels.txt</c> entry of the model file and, for a model saved without that
+    /// entry, from the loaded model itself.
+    /// </remarks>
     public ModelInfo GetModelInfo()
     {
         return new ModelInfo(
             modelInfoService.ModelFileName,
             modelInfoService.ModelChecksum,
             modelInfoService.ModelVersion,
-            modelInfoService.Labels
+            GetLabels()
         );
     }
 
@@ -51,27 +62,129 @@ public class ImageClassificationService : IImageClassificationService
     /// </summary>
     /// <param name="image">The raw byte content of the image to classify.</param>
     /// <param name="fileName">The original file name of the image, used for identification in the result.</param>
-    /// <returns>An <see cref="ImagePrediction"/> containing the predicted label and score.</returns>
+    /// <returns>
+    /// An <see cref="ImagePrediction"/> with the predicted label and its score, the score of every label
+    /// (<see cref="ImagePrediction.Scores"/>) and the description of the model (<see cref="ImagePrediction.ModelInfo"/>).
+    /// </returns>
+    /// <remarks>
+    /// Both belong to the model that made the prediction, not to whatever the model file holds at that moment.
+    /// The labels are the ones the loaded model names its scores with, and the file is described once for every
+    /// loaded model, when that model is first used.
+    /// <see cref="ImagePrediction.Scores"/> is <see langword="null"/> when the model does not name its scores or
+    /// the names do not match the scores one to one. <see cref="ImagePrediction.ModelInfo"/> is
+    /// <see langword="null"/> when <c>ImageClassification:ModelFilePath</c> is not configured, the file cannot be
+    /// read, the pool replaced the model while the prediction ran, or the adapter is not the one this library
+    /// registers, because the model behind another adapter cannot be told apart from the file.
+    /// </remarks>
     public ImagePrediction Predict(byte[] image, string? fileName)
     {
         var imageData = new InMemoryImageData(image, null, fileName);
-        ImagePredictionScore prediction = predictionEnginePool.Predict(imageData);
-        // ModelInfo modelInfo = GetModelInfo();
+
+        ImagePredictionScore prediction;
+        string[] labels;
+        object? model = null;
+        if (predictionEnginePool is IModelBoundPredictionEngine<InMemoryImageData, ImagePredictionScore> modelBound)
+        {
+            var result = modelBound.PredictWithModel(imageData);
+            prediction = result.Prediction;
+            labels = result.Labels;
+            model = result.Model;
+        }
+        else
+        {
+            prediction = predictionEnginePool.Predict(imageData);
+            labels = predictionEnginePool.GetLabels() ?? Array.Empty<string>();
+        }
+
+        var scores = prediction.Score ?? throw new InvalidOperationException("The model returned no scores.");
 
         ImagePrediction imagePrediction = new ImagePrediction()
         {
-            PredictedScore = (prediction.Score ?? throw new InvalidOperationException("The model returned no scores.")).Max(),
+            PredictedScore = scores.Max(),
             FileName = fileName,
             PredictedLabel = prediction.PredictedLabel,
-            //ModelInfo = modelInfo,
-            //Scores = modelInfo.Labels
-            //    .Zip(prediction.Score, (key, value) => new { key, value })
-            //    .ToDictionary(x => x.key, x => x.value)
-
+            ModelInfo = model == null ? null : DescribeModel(model, labels),
+            Scores = MapScores(labels, scores)
         }
         ;
         return imagePrediction;
 
+    }
+
+    // The labels of the model file: its Labels.txt entry or, for a file saved without it, the labels of the
+    // model the pool has loaded.
+    private string[] GetLabels()
+    {
+        var labels = modelInfoService.Labels;
+        if (labels != null && labels.Length > 0)
+        {
+            return labels;
+        }
+
+        return predictionEnginePool.GetLabels() ?? Array.Empty<string>();
+    }
+
+    private ModelInfo? DescribeModel(object model, string[] labels)
+    {
+        var path = modelInfoService.ModelFilePath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        if (!descriptions.TryGetValue(model, out var description) || !string.Equals(description.Path, path, StringComparison.Ordinal))
+        {
+            try
+            {
+                description = new ModelFileDescription(path, modelInfoService.ModelFileName, modelInfoService.ModelChecksum, modelInfoService.ModelVersion);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+
+            descriptions.AddOrUpdate(model, description);
+        }
+
+        return new ModelInfo(description.Name, description.Checksum, description.Version, labels);
+    }
+
+    private static Dictionary<string, float>? MapScores(string[] labels, float[] scores)
+    {
+        if (labels.Length != scores.Length)
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, float>(labels.Length);
+        for (var i = 0; i < labels.Length; i++)
+        {
+            if (!result.TryAdd(labels[i], scores[i]))
+            {
+                return null;
+            }
+        }
+
+        return result;
+    }
+
+    private sealed class ModelFileDescription
+    {
+        public ModelFileDescription(string path, string? name, string checksum, string version)
+        {
+            Path = path;
+            Name = name;
+            Checksum = checksum;
+            Version = version;
+        }
+
+        public string Path { get; }
+
+        public string? Name { get; }
+
+        public string Checksum { get; }
+
+        public string Version { get; }
     }
 
     /// <summary>

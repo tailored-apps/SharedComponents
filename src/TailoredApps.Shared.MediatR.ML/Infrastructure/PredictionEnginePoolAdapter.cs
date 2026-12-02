@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.Extensions.ML;
+using Microsoft.ML;
 using Microsoft.ML.Data;
 using TailoredApps.Shared.MediatR.ImageClassification.Interfaces.Infrastructure;
 
@@ -13,7 +14,7 @@ namespace TailoredApps.Shared.MediatR.ImageClassification.Infrastructure;
 /// </summary>
 /// <typeparam name="TData">The input data type for the prediction engine.</typeparam>
 /// <typeparam name="TPrediction">The output prediction type produced by the engine.</typeparam>
-public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEnginePoolAdapter<TData, TPrediction>
+public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEnginePoolAdapter<TData, TPrediction>, IModelBoundPredictionEngine<TData, TPrediction>
     where TData : class
     where TPrediction : class, new()
 {
@@ -32,12 +33,58 @@ public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEngine
     /// <summary>
     /// Retrieves the class label names from the prediction engine's output schema Score slot annotations.
     /// </summary>
-    /// <returns>An array of label name strings corresponding to the Score column slots.</returns>
+    /// <returns>
+    /// An array of label name strings corresponding to the Score column slots; empty when the model has no
+    /// Score column or its slots are not named.
+    /// </returns>
     public string[] GetLabels()
     {
-        var labelBuffer = new VBuffer<ReadOnlyMemory<char>>();
         var predictionEngine = predictionEnginePool.GetPredictionEngine();
-        predictionEngine.OutputSchema["Score"].Annotations.GetValue("SlotNames", ref labelBuffer);
+        try
+        {
+            return ReadLabels(predictionEngine.OutputSchema);
+        }
+        finally
+        {
+            // The engine is only borrowed: without this every call would leave the pool one engine short
+            // and make it build another.
+            predictionEnginePool.ReturnPredictionEngine(predictionEngine);
+        }
+    }
+
+    /// <summary>
+    /// Runs a prediction and reports the labels of the engine that made it and the model the pool held meanwhile.
+    /// </summary>
+    ModelBoundPrediction<TPrediction> IModelBoundPredictionEngine<TData, TPrediction>.PredictWithModel(TData example)
+    {
+        var modelBefore = predictionEnginePool.GetModel();
+        var predictionEngine = predictionEnginePool.GetPredictionEngine();
+        try
+        {
+            var prediction = predictionEngine.Predict(example);
+            var labels = ReadLabels(predictionEngine.OutputSchema);
+            var modelAfter = predictionEnginePool.GetModel();
+
+            // A pool that watches its file can replace the model at any moment. When it did so during this
+            // call, it is not known which of the two models the engine belonged to.
+            return new ModelBoundPrediction<TPrediction>(prediction, labels, ReferenceEquals(modelBefore, modelAfter) ? modelBefore : null);
+        }
+        finally
+        {
+            predictionEnginePool.ReturnPredictionEngine(predictionEngine);
+        }
+    }
+
+    private static string[] ReadLabels(DataViewSchema schema)
+    {
+        var score = schema.GetColumnOrNull("Score");
+        if (score == null || score.Value.Annotations.Schema.GetColumnOrNull("SlotNames") == null)
+        {
+            return Array.Empty<string>();
+        }
+
+        var labelBuffer = new VBuffer<ReadOnlyMemory<char>>();
+        score.Value.Annotations.GetValue("SlotNames", ref labelBuffer);
         return labelBuffer.DenseValues().Select(l => l.ToString()).ToArray();
     }
 
