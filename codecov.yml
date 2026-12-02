@@ -1,0 +1,18 @@
+# Codecov settings: https://docs.codecov.com/docs/codecovyml-reference
+#
+# 80% is the coverage this repository accepts, for the libraries as a whole and for the lines a change
+# touches. Without this file both statuses use the "auto" target: the project may not drop below the base
+# commit, and a change has to be covered at least as well as the project already is - so with the project
+# at 93% a change covered in 91% was reported as a failure.
+coverage:
+  precision: 2
+  round: down
+  # Colour scale of the badge and of the reports: red up to 60%, green from 80%.
+  range: "60...80"
+  status:
+    project:
+      default:
+        target: 80%
+    patch:
+      default:
+        target: 80%
