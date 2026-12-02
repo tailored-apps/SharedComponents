@@ -75,6 +75,16 @@ public class AuthenticationConfig
     /// </remarks>
     public CertificateDescription? Certificate { get; set; }
 
+    /// <summary>
+    /// Whether the IMAP connection requires the revocation status of the server certificate to be checked.
+    /// The default is <c>true</c>.
+    /// </summary>
+    /// <remarks>Turn it off only where an antivirus or a corporate proxy re-signs the connection with a certificate
+    /// that has no revocation list: the connection is otherwise refused. The certificate chain and the host name
+    /// are verified either way.
+    /// </remarks>
+    public bool CheckCertificateRevocation { get; set; } = true;
+
 
 }
 

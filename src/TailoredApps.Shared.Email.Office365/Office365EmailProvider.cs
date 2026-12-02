@@ -77,7 +77,7 @@ public class Office365EmailProvider : IEmailProvider
 
         accessTokenProvider = async cancellationToken
             => (await app.AcquireTokenForClient(scopes).ExecuteAsync(cancellationToken)).AccessToken;
-        imapClientFactory = static () => new ImapClient();
+        imapClientFactory = () => CreateImapClient(options.Value);
     }
 
     /// <summary>
@@ -182,6 +182,12 @@ public class Office365EmailProvider : IEmailProvider
             await client.DisconnectAsync(true, cancellationToken);
         }
         return response;
+    }
+
+    /// <summary>Creates the IMAP client with the certificate checks the configuration asks for.</summary>
+    internal static ImapClient CreateImapClient(AuthenticationConfig config)
+    {
+        return new ImapClient { CheckCertificateRevocation = config.CheckCertificateRevocation };
     }
 
     /// <summary>
@@ -313,5 +319,6 @@ public class Office365EmailConfigureOptions : IConfigureOptions<AuthenticationCo
         options.MailBox = section.MailBox;
         options.ClientSecret = section.ClientSecret;
         options.Certificate = section.Certificate;
+        options.CheckCertificateRevocation = section.CheckCertificateRevocation;
     }
 }
