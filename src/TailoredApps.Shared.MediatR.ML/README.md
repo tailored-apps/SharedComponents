@@ -41,6 +41,8 @@ using TailoredApps.Shared.MediatR.ImageClassification.Domain.DataModel.Message.C
 var classified = await mediator.Send(new ClassifyImage { FileByteArray = imageBytes, FileName = "photo.jpg" });
 var label = classified.ImagePrediction?.PredictedLabel;
 var score = classified.ImagePrediction?.PredictedScore;
+var scores = classified.ImagePrediction?.Scores;        // label -> score, for every label of the model
+var model = classified.ImagePrediction?.ModelInfo;      // Name, Checksum, Version, Labels
 
 var trained = await mediator.Send(new TrainImageClassificationModel
 {
@@ -76,8 +78,13 @@ The `ImageClassification` section:
 
 - The section is required: without it the options throw `InvalidOperationException` when first used.
 - `ClassifyImage` throws `ArgumentException` for empty content, for content over `MaxImageBytes` and for
-  content that does not start with a JPEG or PNG signature. Only `FileName`, `PredictedLabel` and
-  `PredictedScore` of the returned `ImagePrediction` are filled; `Scores` and `ModelInfo` stay `null`.
+  content that does not start with a JPEG or PNG signature.
+- The returned `ImagePrediction` has `FileName`, `PredictedLabel` and `PredictedScore`, the score of every label
+  in `Scores` and the description of the model in `ModelInfo`. Labels come from the `Labels.txt` entry of the
+  model file; a model saved without it (not trained with this library) gets them from the loaded model.
+  `Scores` is `null` when the labels are not known or do not match the scores one to one. `ModelInfo` is `null`
+  when `ModelFilePath` is not configured or the file cannot be read; the prediction itself does not need it.
+- The checksum of a model file is computed once and again only when the file's size or write time changes.
 - Training paths are resolved against `TrainingRoot` and `ModelsRoot`. A path outside its root throws
   `ArgumentException`; a root that is not configured throws `InvalidOperationException`.
 - Training reads files with the extension `.jpg` or `.png` from `Source` and its sub-folders and uses the name

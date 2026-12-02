@@ -104,11 +104,21 @@ public class ImageAnalysisController : ControllerBase
             prediction.FileName,
             prediction.PredictedLabel,
             prediction.PredictedScore,
-            Confidence = $"{prediction.PredictedScore:P2}"
+            Confidence = $"{prediction.PredictedScore:P2}",
+            prediction.Scores,                       // etykieta -> wynik, dla każdej etykiety modelu
+            Model = prediction.ModelInfo?.Name,
+            ModelVersion = prediction.ModelInfo?.Version
         });
     }
 }
 ```
+
+Oprócz zwycięskiej etykiety predykcja zawiera wynik każdej etykiety (`Scores`) i opis modelu, który ją wydał (`ModelInfo`: nazwa, checksum, wersja, etykiety) - tyle, ile trzeba, żeby zapisać przy pliku, który model go ocenił i jak.
+
+- **Etykiety** są czytane z wpisu `Labels.txt`, który trening zapisuje w pliku modelu. Model zapisany bez niego (nietrenowany tą biblioteką) dostaje etykiety z załadowanego modelu, w kolejności jego wyników.
+- **`Scores` ma wartość `null`**, gdy etykiety nie są znane albo nie odpowiadają wynikom jeden do jednego.
+- **`ModelInfo` ma wartość `null`**, gdy `ImageClassification:ModelFilePath` nie jest ustawione albo pliku nie da się odczytać. O tym, skąd ładowany jest model, decyduje pula, więc predykcja nie zależy od tego pliku.
+- **Checksum** pliku modelu jest liczony raz i ponownie dopiero wtedy, gdy zmieni się rozmiar albo czas zapisu pliku, więc opis modelu nie spowalnia predykcji.
 
 ### Trening modelu
 
@@ -139,7 +149,7 @@ Trening czyta pliki z rozszerzeniem `.jpg` lub `.png` z katalogu źródłowego i
 | `IImageClassificationService` | Interfejs | `Predict(byte[], fileName)`, `Train(images, folder, dest)`, `GetModelInfo()` |
 | `IPredictionEnginePoolAdapter<TData, TPred>` | Interfejs | Abstrakcja nad ML.NET `PredictionEnginePool` |
 | `ModelInfo` | Klasa | Metadane modelu: nazwa, checksum, wersja, etykiety |
-| `ImagePrediction` | Klasa | Wynik predykcji: `PredictedLabel`, `PredictedScore`, `FileName`; `Scores` i `ModelInfo` nie są wypełniane przez `ClassifyImage` |
+| `ImagePrediction` | Klasa | Wynik predykcji: `PredictedLabel`, `PredictedScore`, `FileName`, `Scores` (etykieta -> wynik dla każdej etykiety; `null`, gdy etykiety nie są znane) i `ModelInfo` (`null`, gdy `ModelFilePath` nie jest ustawione albo pliku nie da się odczytać) |
 | `InMemoryImageData` | Klasa | Dane wejściowe do modelu: obraz jako `byte[]` |
 | `ImagePredictionScore` | Klasa | Surowy wynik modelu: `Score` (per klasa), `PredictedLabel` |
 | `ImageClassificationOptions` | Klasa | Opcje wiązane z sekcji `ImageClassification`: `ModelFilePath`, `TrainingRoot`, `ModelsRoot`, `MaxImageBytes` |
@@ -207,6 +217,8 @@ var result = await _mediator.Send(new ClassifyImage
 });
 // result.ImagePrediction.PredictedLabel  — przewidywana klasa
 // result.ImagePrediction.PredictedScore  — pewność (0-1)
+// result.ImagePrediction.Scores          — etykieta -> wynik dla każdej etykiety; null, gdy etykiety nie są znane
+// result.ImagePrediction.ModelInfo       — Name, Checksum, Version, Labels; null bez czytelnego ModelFilePath
 ```
 
 ### Trening modelu
@@ -225,6 +237,8 @@ var result = await _mediator.Send(new TrainImageClassificationModel
 - Model musi być plikiem ZIP (ML.NET format)
 - Sekcja konfiguracji `ImageClassification` jest wymagana — jej brak powoduje `InvalidOperationException` przy pierwszym użyciu opcji
 - Wersja i etykiety modelu są zapisywane w archiwum jako osobne wpisy `Version.txt` i `Labels.txt`
+- Model bez `Labels.txt` (nietrenowany tą biblioteką) dostaje etykiety z załadowanego modelu
+- Przed użyciem sprawdź, czy ImagePrediction.Scores i ImagePrediction.ModelInfo nie mają wartości null
 - Folder treningowy: każdy podfolder = jedna klasa, nazwa folderu = etykieta
 - PredictionEnginePool jest thread-safe — bezpieczne współbieżne użycie
 - PredictedScore ∈ [0,1] — im bliżej 1, tym wyższe zaufanie modelu

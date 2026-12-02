@@ -32,13 +32,31 @@ public class PredictionEnginePoolAdapter<TData, TPrediction> : IPredictionEngine
     /// <summary>
     /// Retrieves the class label names from the prediction engine's output schema Score slot annotations.
     /// </summary>
-    /// <returns>An array of label name strings corresponding to the Score column slots.</returns>
+    /// <returns>
+    /// An array of label name strings corresponding to the Score column slots; empty when the model has no
+    /// Score column or its slots are not named.
+    /// </returns>
     public string[] GetLabels()
     {
-        var labelBuffer = new VBuffer<ReadOnlyMemory<char>>();
         var predictionEngine = predictionEnginePool.GetPredictionEngine();
-        predictionEngine.OutputSchema["Score"].Annotations.GetValue("SlotNames", ref labelBuffer);
-        return labelBuffer.DenseValues().Select(l => l.ToString()).ToArray();
+        try
+        {
+            var score = predictionEngine.OutputSchema.GetColumnOrNull("Score");
+            if (score == null || score.Value.Annotations.Schema.GetColumnOrNull("SlotNames") == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var labelBuffer = new VBuffer<ReadOnlyMemory<char>>();
+            score.Value.Annotations.GetValue("SlotNames", ref labelBuffer);
+            return labelBuffer.DenseValues().Select(l => l.ToString()).ToArray();
+        }
+        finally
+        {
+            // The engine is only borrowed: without this every call would leave the pool one engine short
+            // and make it build another.
+            predictionEnginePool.ReturnPredictionEngine(predictionEngine);
+        }
     }
 
     /// <summary>
