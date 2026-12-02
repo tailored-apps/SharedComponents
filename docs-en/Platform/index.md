@@ -22,9 +22,6 @@ Every `TailoredApps.Shared.*` package is built for several target frameworks at 
 
 Packages tied to the runtime generation (`Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`) have a separate version for each target framework: the `net11.0` asset depends on the `11.x` line and `net10.0` on `10.x`. Every package version is recorded in one place, `Directory.Packages.props`; project files name packages without a version. An application on .NET 11 therefore does not pull in packages from the previous generation.
 
-!!! note "Exception: WebApi on net11.0"
-    On the day .NET 11 was released, nuget.org had no `11.x` line of `Microsoft.Extensions.Http.Resilience` and `Microsoft.Extensions.ServiceDiscovery` yet, so the `net11.0` asset of `WebApi` temporarily uses their `10.x` line.
-
 ---
 
 ## Runtime async (.NET 11)

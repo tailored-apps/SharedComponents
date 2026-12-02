@@ -20,11 +20,7 @@
 		<PackageVersion Include="MailKit" Version="4.18.2" />
 		<PackageVersion Include="MediatR" Version="12.5.0" />
 		<PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.14" />
-		<!-- Http.Resilience and ServiceDiscovery: no 11.x existed on nuget.org when .NET 11 went GA, so both
-		     frameworks use the 10.x line. Move them to the per-framework groups once 11.x is published. -->
-		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.ML" Version="5.0.1" />
-		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.*" />
 		<PackageVersion Include="Microsoft.Identity.Web" Version="4.18.0" />
 		<PackageVersion Include="Microsoft.ML" Version="5.0.1" />
 		<PackageVersion Include="Microsoft.ML.AutoML" Version="0.23.1" />
@@ -60,9 +56,11 @@
 		<PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Http" Version="10.*" />
+		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Options" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Primitives" Version="10.*" />
+		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.*" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
@@ -79,9 +77,11 @@
 		<PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Http" Version="11.*" />
+		<PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Options" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Primitives" Version="11.*" />
+		<PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.*" />
 	</ItemGroup>
 
 </Project>
