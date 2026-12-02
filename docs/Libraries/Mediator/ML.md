@@ -41,12 +41,12 @@ builder.Services.AddPredictionEngine(config =>
 {
     config.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool =>
     {
-        pool.FromFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!);
+        pool.FromModelFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!);
     });
 });
 ```
 
-`AddPredictionEngine` rejestruje `IImageClassificationService`, `IModelInfoService` i `IModelHelper` (scoped) oraz wiąże `ImageClassificationOptions`. Nie rejestruje handlerów mediatora — do tego służy skanowanie assembly biblioteki. `RegisterMachineLearningModel` dodaje `PredictionEnginePool` z ML.NET; o tym, skąd ładowany jest model, decyduje builder poola (powyżej `FromFile`). Model rejestruj bez nazwy: predykcje korzystają z domyślnego modelu poola.
+`AddPredictionEngine` rejestruje `IImageClassificationService`, `IModelInfoService` i `IModelHelper` (scoped) oraz wiąże `ImageClassificationOptions`. Nie rejestruje handlerów mediatora — do tego służy skanowanie assembly biblioteki. `RegisterMachineLearningModel` dodaje `PredictionEnginePool` z ML.NET; o tym, skąd ładowany jest model, decyduje builder poola (powyżej `FromModelFile`). `FromModelFile(path, watchForChanges = true)` to loader tej biblioteki: opisuje model (nazwa pliku, checksum, wersja) na podstawie tych samych bajtów, z których go ładuje, i to ten opis predykcja zwraca potem w `ModelInfo`. Model rejestruj bez nazwy: predykcje korzystają z domyślnego modelu poola.
 
 Typy znajdują się w przestrzeni nazw `TailoredApps.Shared.Mediator.ImageClassification`, a nie pod nazwą pakietu.
 
@@ -104,11 +104,22 @@ public class ImageAnalysisController : ControllerBase
             prediction.FileName,
             prediction.PredictedLabel,
             prediction.PredictedScore,
-            Confidence = $"{prediction.PredictedScore:P2}"
+            Confidence = $"{prediction.PredictedScore:P2}",
+            prediction.Scores,                       // etykieta -> wynik, dla każdej etykiety modelu
+            Model = prediction.ModelInfo?.Name,
+            ModelVersion = prediction.ModelInfo?.Version
         });
     }
 }
 ```
+
+Oprócz zwycięskiej etykiety predykcja zawiera wynik każdej etykiety (`Scores`) i opis modelu, który ją wydał (`ModelInfo`: nazwa, checksum, wersja, etykiety) - tyle, ile trzeba, żeby zapisać przy pliku, który model go ocenił i jak.
+
+- **Jedno i drugie należy do modelu, który wykonał predykcję.** Etykiety to te, którymi załadowany model nazywa swoje wyniki. Opis (nazwa pliku, checksum, wersja) zapisuje `FromModelFile` w chwili ładowania modelu, przez ten sam otwarty plik, więc nie może dotyczyć innego pliku. Późniejsza podmiana pliku nie zmienia tego, co zwracają predykcje już załadowanego modelu; z `watchForChanges` pula ładuje nowy plik, a jego predykcje mają nowy opis. Predykcja nigdy nie łączy wyników jednego modelu z opisem drugiego, także gdy plik jest podmieniany pod obciążeniem. Plik, którego nie da się jeszcze odczytać (nadal zapisywany albo trzymany przez piszącego), jest próbowany ponownie przez około minutę od ostatniej zmiany; dopóki się nie załaduje, w użyciu zostaje załadowany model. Obserwowanie zaczyna się przed pierwszym ładowaniem, więc plik podmieniony w trakcie startu aplikacji też zostanie załadowany, a po zwolnieniu dostawcy usług plik jest zamknięty.
+- **`Scores` ma wartość `null`**, gdy model nie nazywa swoich wyników albo nazwy nie odpowiadają im jeden do jednego.
+- **`ModelInfo` ma wartość `null`**, gdy model załadowano w inny sposób (`FromFile` z ML.NET, URI), gdy pula podmieniła model w trakcie predykcji oraz przy własnej implementacji `IPredictionEnginePoolAdapter`. W każdym z tych przypadków nie da się wykazać, że dany plik jest modelem, który wykonał predykcję, a opis odczytany ze skonfigurowanej ścieżki mógłby dotyczyć innego pliku.
+- **`GetModelInfo()`** opisuje plik w jego obecnym stanie. Etykiety bierze z wpisu `Labels.txt`, który zapisuje trening; plik zapisany bez niego (nietrenowany tą biblioteką) dostaje etykiety załadowanego modelu.
+- **Checksum** pliku modelu jest liczony raz i ponownie dopiero wtedy, gdy zmieni się rozmiar albo czas zapisu pliku, więc opis modelu nie spowalnia predykcji.
 
 ### Trening modelu
 
@@ -139,10 +150,11 @@ Trening czyta pliki z rozszerzeniem `.jpg` lub `.png` z katalogu źródłowego i
 | `IImageClassificationService` | Interfejs | `Predict(byte[], fileName)`, `Train(images, folder, dest)`, `GetModelInfo()` |
 | `IPredictionEnginePoolAdapter<TData, TPred>` | Interfejs | Abstrakcja nad ML.NET `PredictionEnginePool` |
 | `ModelInfo` | Klasa | Metadane modelu: nazwa, checksum, wersja, etykiety |
-| `ImagePrediction` | Klasa | Wynik predykcji: `PredictedLabel`, `PredictedScore`, `FileName`; `Scores` i `ModelInfo` nie są wypełniane przez `ClassifyImage` |
+| `ImagePrediction` | Klasa | Wynik predykcji: `PredictedLabel`, `PredictedScore`, `FileName`, `Scores` (etykieta -> wynik dla każdej etykiety; `null`, gdy model nie nazywa swoich wyników) i `ModelInfo` (model, który wykonał predykcję; `null`, gdy nie da się go opisać) |
 | `InMemoryImageData` | Klasa | Dane wejściowe do modelu: obraz jako `byte[]` |
 | `ImagePredictionScore` | Klasa | Surowy wynik modelu: `Score` (per klasa), `PredictedLabel` |
 | `ImageClassificationOptions` | Klasa | Opcje wiązane z sekcji `ImageClassification`: `ModelFilePath`, `TrainingRoot`, `ModelsRoot`, `MaxImageBytes` |
+| `AddPredictionEngineExtension.FromModelFile<TData, TPrediction>` | Metoda rozsz. | Ładuje domyślny model puli z pliku (opcjonalnie go obserwując) i zapisuje jego opis z tych samych bajtów; wymagane dla `ImagePrediction.ModelInfo` |
 | `AddPredictionEngineExtension.AddPredictionEngine` | Metoda ext. | Rejestruje w DI `IImageClassificationService`, `IModelInfoService`, `IModelHelper` i opcje (bez handlerów mediatora) |
 | `PredictionEngineServiceConfiguration.RegisterMachineLearningModel<D, R>` | Metoda | Dodaje `PredictionEnginePool<D, R>` z ML.NET i jego adapter; wywoływana wewnątrz `AddPredictionEngine` |
 
@@ -185,7 +197,7 @@ builder.Services.AddMediator(cfg =>
 });
 builder.Services.AddPredictionEngine(config =>
     config.RegisterMachineLearningModel<InMemoryImageData, ImagePredictionScore>(pool =>
-        pool.FromFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
+        pool.FromModelFile(builder.Configuration[ImageClassificationOptions.ModelFilePathConfig]!)));
 ```
 
 ### Co jest konfigurowane
@@ -207,6 +219,8 @@ var result = await _mediator.Send(new ClassifyImage
 });
 // result.ImagePrediction.PredictedLabel  — przewidywana klasa
 // result.ImagePrediction.PredictedScore  — pewność (0-1)
+// result.ImagePrediction.Scores          — etykieta -> wynik dla każdej etykiety; null, gdy model nie nazywa swoich wyników
+// result.ImagePrediction.ModelInfo       — Name, Checksum, Version, Labels modelu, który wykonał predykcję; null, gdy nie da się go opisać
 ```
 
 ### Trening modelu
@@ -225,6 +239,10 @@ var result = await _mediator.Send(new TrainImageClassificationModel
 - Model musi być plikiem ZIP (ML.NET format)
 - Sekcja konfiguracji `ImageClassification` jest wymagana — jej brak powoduje `InvalidOperationException` przy pierwszym użyciu opcji
 - Wersja i etykiety modelu są zapisywane w archiwum jako osobne wpisy `Version.txt` i `Labels.txt`
+- Scores i ModelInfo predykcji opisują model, który ją wykonał, a nie obecną zawartość pliku modelu
+- Ładuj model przez pool.FromModelFile(path): z FromFile z ML.NET predykcja nie ma ModelInfo
+- GetModelInfo() opisuje plik; bez `Labels.txt` (model nietrenowany tą biblioteką) etykiety pochodzą z załadowanego modelu
+- Przed użyciem sprawdź, czy ImagePrediction.Scores i ImagePrediction.ModelInfo nie mają wartości null
 - Folder treningowy: każdy podfolder = jedna klasa, nazwa folderu = etykieta
 - PredictionEnginePool jest thread-safe — bezpieczne współbieżne użycie
 - PredictedScore ∈ [0,1] — im bliżej 1, tym wyższe zaufanie modelu

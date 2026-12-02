@@ -49,6 +49,110 @@ public class ModelHelperTests : IDisposable
     }
 
     [Fact]
+    public void When_File_Content_Changes_GetChecksum_Should_Return_The_New_Checksum()
+    {
+        // arrange
+        var path = Path.Combine(workFolder, "changing.bin");
+        File.WriteAllText(path, "hello");
+        var first = sut.GetChecksum(path);
+
+        // act
+        File.WriteAllText(path, "hello world");
+        var second = sut.GetChecksum(path);
+
+        // assert
+        Assert.Equal("5d41402abc4b2a76b9719d911017c592", first);
+        Assert.Equal("5eb63bbbe01eeed093cb22bb8f5acdc3", second);
+    }
+
+    [Fact]
+    public void When_File_Of_The_Same_Size_Is_Written_Later_GetChecksum_Should_Return_The_New_Checksum()
+    {
+        // arrange
+        var path = Path.Combine(workFolder, "same-size.bin");
+        File.WriteAllText(path, "hello");
+        File.SetLastWriteTimeUtc(path, new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc));
+        var first = sut.GetChecksum(path);
+
+        // act
+        File.WriteAllText(path, "jello");
+        File.SetLastWriteTimeUtc(path, new DateTime(2026, 1, 1, 10, 0, 1, DateTimeKind.Utc));
+        var second = sut.GetChecksum(path);
+
+        // assert
+        Assert.Equal("5d41402abc4b2a76b9719d911017c592", first);
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void When_File_Is_Unchanged_GetChecksum_Should_Return_The_Same_Checksum_From_Another_Instance()
+    {
+        // arrange
+        var path = Path.Combine(workFolder, "unchanged.bin");
+        File.WriteAllText(path, "hello");
+        var first = sut.GetChecksum(path);
+
+        // act
+        var second = new ModelHelper().GetChecksum(path);
+
+        // assert
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
+    public void When_File_Does_Not_Exist_GetChecksum_Should_Throw_FileNotFoundException()
+    {
+        // arrange
+        var path = Path.Combine(workFolder, "missing.bin");
+
+        // act & assert
+        Assert.Throws<FileNotFoundException>(() => sut.GetChecksum(path));
+    }
+
+    [Fact]
+    public void When_Archive_Is_Read_Only_Should_Still_Read_Version_And_Labels()
+    {
+        // arrange
+        var path = CreateEmptyZip();
+        var version = sut.AddVersion(path);
+        sut.AddLabels(path, new[] { "red", "green" });
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+
+        try
+        {
+            // act
+            var readVersion = sut.GetVersion(path);
+            var readLabels = sut.GetLabels(path);
+
+            // assert
+            Assert.Equal(version, readVersion);
+            Assert.Equal(new[] { "red", "green" }, readLabels);
+        }
+        finally
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    public void When_Archive_Is_Being_Read_By_Another_Reader_Should_Still_Read_Version_And_Labels()
+    {
+        // arrange
+        var path = CreateEmptyZip();
+        var version = sut.AddVersion(path);
+        sut.AddLabels(path, new[] { "red", "green" });
+        using var otherReader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        // act
+        var readVersion = sut.GetVersion(path);
+        var readLabels = sut.GetLabels(path);
+
+        // assert
+        Assert.Equal(version, readVersion);
+        Assert.Equal(new[] { "red", "green" }, readLabels);
+    }
+
+    [Fact]
     public void When_AddVersion_Is_Called_Should_Return_Timestamp_Version_And_Store_It_In_Archive()
     {
         // arrange
