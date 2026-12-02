@@ -22,9 +22,6 @@ Każda paczka `TailoredApps.Shared.*` jest budowana dla kilku platform docelowyc
 
 Paczki powiązane z wersją runtime'u (`Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore*`) mają osobną wersję dla każdej platformy docelowej: asset `net11.0` zależy od linii `11.x`, a `net10.0` od `10.x`. Wersje wszystkich paczek są zapisane w jednym miejscu, w `Directory.Packages.props`; pliki projektów wymieniają paczki tylko z nazwy. Aplikacja na .NET 11 nie dostaje więc w zależnościach paczek z poprzedniej generacji.
 
-!!! note "Wyjątek: WebApi na net11.0"
-    W dniu wydania .NET 11 na nuget.org nie było jeszcze linii `11.x` paczek `Microsoft.Extensions.Http.Resilience` i `Microsoft.Extensions.ServiceDiscovery`, dlatego asset `net11.0` biblioteki `WebApi` korzysta tymczasowo z ich linii `10.x`.
-
 ---
 
 ## Runtime async (.NET 11)
