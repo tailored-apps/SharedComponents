@@ -64,6 +64,18 @@ The reference in `TailoredApps.Shared.MediatR.ML` was redundant, so it was remov
 
 <!-- BUMP-LOG:START -->
 
+## 2026-12-07
+
+Updated **1** package reference across **1** project.
+
+Source: [workflow run](https://github.com/tailored-apps/SharedComponents/actions/runs/47893986842).
+
+**`Directory.Packages.props`**
+
+| Package | From | To | License |
+|---|---|---|---|
+| `Aspire.Hosting.AppHost` | `17.0.0` | `17.0.1` | `MIT` |
+
 ## 2026-11-30
 
 Updated **1** package reference across **1** project.

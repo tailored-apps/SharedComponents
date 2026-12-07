@@ -28,7 +28,7 @@
 		<!-- Used by the sample service in samples/ only: the libraries do not depend on a mapper. -->
 		<PackageVersion Include="ForkForward.Mapper" Version="15.0.0" />
 		<PackageVersion Include="MudBlazor" Version="9.*" />
-		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
 		<PackageVersion Include="Microsoft.Extensions.ML" Version="6.0.0" />
 		<PackageVersion Include="Microsoft.Identity.Web.Certificate" Version="4.18.0" />
 		<PackageVersion Include="Microsoft.ML" Version="6.0.0" />
