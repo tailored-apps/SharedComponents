@@ -64,6 +64,18 @@ Referencja w `TailoredApps.Shared.MediatR.ML` była nadmiarowa, więc została u
 
 <!-- BUMP-LOG:START -->
 
+## 2026-12-07
+
+Zaktualizowano **1** referencję pakietu w **1** projekcie.
+
+Źródło: [przebieg workflow](https://github.com/tailored-apps/SharedComponents/actions/runs/47893986842).
+
+**`Directory.Packages.props`**
+
+| Pakiet | Z wersji | Na wersję | Licencja |
+|---|---|---|---|
+| `Aspire.Hosting.AppHost` | `17.0.0` | `17.0.1` | `MIT` |
+
 ## 2026-11-30
 
 Zaktualizowano **1** referencję pakietu w **1** projekcie.
