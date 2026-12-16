@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -106,34 +109,52 @@ public class PaymentTest
     [Fact]
     public async Task TransactionChange()
     {
-        var host = Host.CreateDefaultBuilder()
-             .ConfigureAppConfiguration(a => a.AddEnvironmentVariables())
+        // The whole path down to HttpClient, with a gateway that answers here: the real one is not always there.
+        var gateway = new CashBillGateway();
+        using var host = Host.CreateDefaultBuilder()
              .ConfigureServices((_, services) =>
              {
                  services.RegisterCashbillProvider();
+                 services.AddHttpClient(CashbillHttpClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => gateway);
                  services.AddPayments()
                     .RegisterPaymentProvider<CashBillProvider>();
-             });
-        var builder = host.Build();
-        var paymentService = builder.Services.GetService<IPaymentService>();
-        var providers = await paymentService.GetProviders();
-        var cashbill = providers.Single(z => z.Id == "Cashbill");
-        var cashbillChannels = await paymentService.GetChannels(cashbill.Id, "PLN");
+             }).Build();
+        var paymentService = host.Services.GetRequiredService<IPaymentService>();
+        var cashbill = (await paymentService.GetProviders()).Single(z => z.Id == "Cashbill");
 
-        Assert.NotEmpty(cashbillChannels);
-
-
-        var payment = paymentService.TransactionStatusChange(cashbill.Id, new TransactionStatusChangePayload
+        var channels = await paymentService.GetChannels(cashbill.Id, "PLN");
+        var payment = await paymentService.TransactionStatusChange(cashbill.Id, new TransactionStatusChangePayload
         {
             Payload = null,
             ProviderId = cashbill.Id,
-            QueryParameters = new System.Collections.Generic.Dictionary<string, Microsoft.Extensions.Primitives.StringValues> {
-                { "cmd", new Microsoft.Extensions.Primitives.StringValues("transactionStatusChanged") },
-                { "args", new Microsoft.Extensions.Primitives.StringValues("TEST_6f7zsddbw") },
-                { "sign", new Microsoft.Extensions.Primitives.StringValues("2050dc9f7149ef52d07f621d7d0d41b6") }
+            QueryParameters = new Dictionary<string, StringValues>
+            {
+                { "cmd", "transactionStatusChanged" },
+                { "args", "TEST_6f7zsddbw" },
+                { "sign", "2050dc9f7149ef52d07f621d7d0d41b6" },   // MD5 of cmd, args and the secret in appsettings.json
             }
         });
 
-        Assert.NotNull(payment);
+        Assert.Equal("blik", Assert.Single(channels).Id);   // the other channel does not take PLN
+        Assert.Equal("TEST_6f7zsddbw", payment.PaymentUniqueId);
+        Assert.Equal(PaymentStatusEnum.Finished, payment.PaymentStatus);
+        Assert.Equal(
+            ["/testws/rest/paymentchannels/integrationtest.tailoredapps.pl", "/testws/rest/payment/integrationtest.tailoredapps.pl/TEST_6f7zsddbw"],
+            gateway.Paths);
+    }
+
+    private sealed class CashBillGateway : HttpMessageHandler
+    {
+        public List<string> Paths { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            Paths.Add(path);
+            var answer = path.Contains("/paymentchannels/")
+                ? """[{"id":"blik","name":"BLIK","availableCurrencies":["PLN"]},{"id":"card","name":"Card","availableCurrencies":["EUR"]}]"""
+                : """{"id":"TEST_6f7zsddbw","status":"PositiveFinish"}""";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer, Encoding.UTF8, "application/json") });
+        }
     }
 }
