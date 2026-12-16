@@ -63,6 +63,7 @@ All optional; these are the defaults:
 - It is not published. For a test server: `dotnet publish -p:OpenApiPublishDocuments=true`, and `WebApiOpenApi__Enabled=true` there.
 - A Debug build writes it, by starting the application in the Development environment without hosted services. Guard
   work at start, such as migrations, with `app.Environment.IsGeneratingOpenApiDocument()`.
+- A body property the action sets itself, for example from the route, is left out when it is marked with `[ReadOnly(true)]`.
 - Rules with `Must`, `When` or `Unless` are not in the document. The server still has to validate every request.
 
 ## Sample

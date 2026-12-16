@@ -78,9 +78,9 @@ async function start() {
 
     result.textContent = `The server refused it (${answer.status}).`;
     for (const { field = '', message } of content.errors ?? []) {
-      // "FullName" or "Workshops[0]" of the server is "fullName" or "workshops" of the form.
-      const name = Object.keys(fields).find(key => key.toLowerCase() === field.replace(/\[\d+\].*$/, '').toLowerCase());
-      if (name) fields[name].error.textContent += `${message} `;
+      // The server names the field as the document does; "workshops[0]" is shown at "workshops".
+      const name = field.replace(/\[\d+\].*$/, '');
+      if (name in fields) fields[name].error.textContent += `${message} `;
       else result.textContent += ` ${message}`;
     }
   });

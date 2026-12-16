@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -63,7 +64,71 @@ public class OpenApiSampleTests(WebApplicationFactory<SampleProgram> app) : ICla
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.Equal(["TaxNumber", "Workshops[0]"], error.RootElement.GetProperty("errors").EnumerateArray().Select(item => item.GetProperty("field").GetString()).Order());
+        Assert.Equal(["taxNumber", "workshops[0]"], error.RootElement.GetProperty("errors").EnumerateArray().Select(item => item.GetProperty("field").GetString()).Order());
+    }
+
+    [Fact]
+    public async Task When_Rules_Have_Conditions_Should_Not_Say_In_The_Document_That_They_Always_Apply()
+    {
+        using var json = JsonDocument.Parse(await app.CreateClient().GetStringAsync("/openapi/v1.json"));
+        var schemas = json.RootElement.GetProperty("components").GetProperty("schemas");
+        string[] Required(string schema) => [.. schemas.GetProperty(schema).GetProperty("required").EnumerateArray().Select(name => name.GetString()!)];
+        JsonElement Property(string schema, string name) => schemas.GetProperty(schema).GetProperty("properties").GetProperty(name);
+
+        // A client that believed in more would refuse an order the server accepts.
+        Assert.Equal(["email", "meals"], Required("OrderCatering"));     // not address, pickedUpBy, note
+        Assert.Equal(["name", "portions"], Required("Meal"));            // not allergens
+        Assert.Equal(["street", "country"], Required("DeliveryAddress")); // not state
+
+        // What always applies is there, also next to a condition on the same property.
+        Assert.Equal(60, Property("OrderCatering", "pickedUpBy").GetProperty("maxLength").GetInt32());
+        Assert.Equal(200, Property("OrderCatering", "note").GetProperty("maxLength").GetInt32());
+        Assert.False(Property("OrderCatering", "pickedUpBy").TryGetProperty("minLength", out _));
+        Assert.False(Property("OrderCatering", "note").TryGetProperty("minLength", out _));
+        Assert.False(Property("Meal", "allergens").TryGetProperty("minLength", out _));
+        Assert.Equal(50, Property("Meal", "portions").GetProperty("maximum").GetInt32());
+    }
+
+    public static TheoryData<string, string[]> RefusedOrders => new()
+    {
+        { "{}", ["email", "meals", "pickedUpBy"] },
+        { """{"email":"ada@demo.example","meals":null,"pickedUpBy":"Ada"}""", ["meals"] },
+        { """{"email":"ada@demo.example","meals":[null],"pickedUpBy":"Ada"}""", ["meals[0]"] },
+        { """{"email":"ada@demo.example","delivery":true,"meals":[{"name":"Soup","portions":2}]}""", ["address"] },
+        {
+            """
+            {"email":"ada@demo.example","delivery":true,"address":{"street":"","country":"US"},
+             "meals":[{"name":"Soup","portions":2},{"name":"Cake","portions":0,"special":true}]}
+            """,
+            ["address.state", "address.street", "meals[1].allergens", "meals[1].portions", "note"]
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(RefusedOrders))]
+    public async Task When_An_Order_Is_Refused_Should_Name_The_Fields_As_The_Document_Does(string order, string[] fields)
+    {
+        var client = app.CreateClient();
+        using var document = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
+
+        var response = await client.PostAsync("/catering", new StringContent(order, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var named = error.RootElement.GetProperty("errors").EnumerateArray().Select(item => item.GetProperty("field").GetString()!).Distinct().Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(fields, named);
+        Assert.All(named, field => Assert.True(IsInSchema(document.RootElement, "OrderCatering", field), $"The document has no {field}."));
+        Assert.False(IsInSchema(document.RootElement, "OrderCatering", "Email"));   // the case counts, as it does in a form
+    }
+
+    [Theory]
+    [InlineData("""{"email":"ada@demo.example","pickedUpBy":"Ada","meals":[{"name":"Soup","portions":2}]}""")]
+    [InlineData("""{"email":"ada@demo.example","delivery":true,"address":{"street":"Main 1","country":"PL"},"meals":[{"name":"Soup","portions":2}]}""")]
+    public async Task When_A_Condition_Does_Not_Apply_Should_Accept_An_Order_Without_The_Field(string order)
+    {
+        var response = await app.CreateClient().PostAsync("/catering", new StringContent(order, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
@@ -91,5 +156,37 @@ public class OpenApiSampleTests(WebApplicationFactory<SampleProgram> app) : ICla
 
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+    }
+
+    /// <summary>Follows a path such as <c>meals[1].portions</c> through the schemas, the way a form follows it through its groups.</summary>
+    private static bool IsInSchema(JsonElement document, string schema, string path)
+    {
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+        var current = schemas.GetProperty(schema);
+        foreach (var step in path.Replace("[", ".[", StringComparison.Ordinal).Split('.'))
+        {
+            JsonElement next;
+            if (step.StartsWith('['))
+            {
+                if (!current.TryGetProperty("items", out next))
+                    return false;
+            }
+            else if (!current.TryGetProperty("properties", out var properties) || !properties.TryGetProperty(step, out next))
+            {
+                return false;
+            }
+
+            current = Follow(next);
+        }
+
+        return true;
+
+        // A nullable model is "null or a reference".
+        JsonElement Follow(JsonElement element)
+        {
+            if (element.TryGetProperty("oneOf", out var choices))
+                element = choices.EnumerateArray().Single(choice => choice.TryGetProperty("$ref", out _));
+            return element.TryGetProperty("$ref", out var reference) ? schemas.GetProperty(reference.GetString()!.Split('/')[^1]) : element;
+        }
     }
 }

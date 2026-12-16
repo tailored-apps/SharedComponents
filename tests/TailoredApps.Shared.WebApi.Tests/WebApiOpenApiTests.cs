@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -208,12 +209,20 @@ public sealed class WebApiOpenApiTests : IDisposable
     }
 
     [Fact]
-    public async Task When_Body_Repeats_A_Route_Value_Should_Leave_It_Out_Of_The_Request_Only()
+    public async Task When_Body_Property_Is_Marked_Read_Only_Should_Leave_It_Out_Of_The_Request_Only()
     {
-        var document = await GenerateAsync();
+        var document = await GenerateAsync(map: app =>
+        {
+            app.MapPut("/unmarked/{id}", (int id, UnmarkedRequest request) => Results.Ok());
+            app.MapPost("/audited", (AuditedRequest request) => Results.Ok());
+        });
 
-        // Only ever a request body, and the id comes from the route.
+        // Only ever a request body, and the application says that it sets the id.
         Assert.Equal(["newName"], Properties(document, "RenameRequest"));
+        // The same name as in the route says nothing: the endpoint can read both.
+        Assert.Equal(["id", "city"], Properties(document, "UnmarkedRequest"));
+        // Marked, and from elsewhere than the route; [ReadOnly(false)] is no mark.
+        Assert.Equal(["note", "draft"], Properties(document, "AuditedRequest"));
         // Returned as well: the id in the response means something.
         Assert.Contains("id", Properties(document, "PersonDetails"));
         // The serializer refuses a body without it.
@@ -384,6 +393,7 @@ public record Problem([property: JsonIgnore(Condition = JsonIgnoreCondition.When
 
 public class PersonDetails
 {
+    [ReadOnly(true)]
     public int Id { get; set; }
 
     public string City { get; set; } = string.Empty;
@@ -391,6 +401,7 @@ public class PersonDetails
 
 public class StrictRequest
 {
+    [ReadOnly(true)]
     public required int Id { get; set; }
 
     public string City { get; set; } = string.Empty;
@@ -398,9 +409,28 @@ public class StrictRequest
 
 public class RenameRequest
 {
+    [ReadOnly(true)]
     public int Id { get; set; }
 
     public string NewName { get; set; } = string.Empty;
+}
+
+public class UnmarkedRequest
+{
+    public int Id { get; set; }
+
+    public string City { get; set; } = string.Empty;
+}
+
+public class AuditedRequest
+{
+    [ReadOnly(true)]
+    public string? UserName { get; set; }
+
+    public string Note { get; set; } = string.Empty;
+
+    [ReadOnly(false)]
+    public bool Draft { get; set; }
 }
 
 public class PageQuery

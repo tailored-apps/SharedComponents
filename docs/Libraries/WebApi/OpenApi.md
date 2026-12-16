@@ -17,7 +17,7 @@ klienta, więc frontend dostaje typy i walidację formularzy z backendu.
   każdy plik `*.json` z projektu, więc sam katalog by nie wystarczył.)
 - **Domyślnie tylko w środowisku Development.** Dokument, Scalar i Swagger UI można przełączać osobno w konfiguracji.
 - **Gotowy dla generatorów klientów:** OpenAPI 3.1 na każdym frameworku, unikalny `operationId` dla każdej operacji, liczby
-  opisane jako liczby i brak w żądaniu właściwości, które serwer bierze z adresu.
+  opisane jako liczby i brak w żądaniu właściwości oznaczonych jako ustawiane przez serwer.
 
 Przykład w jednym projekcie, który pokazuje to wszystko: [Przykład OpenAPI](../../Demo/OpenApi.md).
 
@@ -148,6 +148,65 @@ npx orval --input ../Shop.Api/openapi/openapi.json --output ./src/api
 
 Liczba z regułą `GreaterThan(0)` nie jest `required`, bo sama reguła tego nie mówi; jeśli jest wymagana, dodaj `NotEmpty()`.
 
+### Warunki i błędy w formularzu Angulara
+
+Reguły z warunkiem nie ma w dokumencie, a pole nie jest w nim `required`, bo nie zawsze jest wymagane. Formularz przepuszcza takie
+żądanie, serwer odpowiada 400, a formularz musi pokazać błąd przy właściwym polu.
+
+```csharp
+RuleFor(order => order.PickedUpBy).MaximumLength(60);                              // in the document
+RuleFor(order => order.PickedUpBy).NotEmpty().Unless(order => order.Delivery);     // on the server only
+```
+
+Warunek na końcu łańcucha dotyczy całego łańcucha, więc reguła, która obowiązuje zawsze, potrzebuje osobnego łańcucha, jak wyżej,
+albo `ApplyConditionTo.CurrentValidator` w warunku. Inaczej ona też zniknie z dokumentu.
+
+Żeby błąd trafił do pola, oba muszą mieć tę samą nazwę. FluentValidation zgłasza `Meals[1].Portions`, a w dokumencie i w JSON są
+`meals` i `portions`, więc `form.get('Meals')` w Angularze zwraca `null`. Przykład ma `IExceptionHandlingProvider`, który odpowiada
+nazwami z JSON:
+[`JsonFieldNamesProvider`](https://github.com/tailored-apps/SharedComponents/blob/master/samples/TailoredApps.Shared.Demo.OpenApi/JsonFieldNamesProvider.cs).
+W Angularze wystarczy wtedy:
+
+```typescript
+import { FormGroup } from '@angular/forms';
+
+/** Shows every error at its field; returns the messages that belong to none. */
+export function showServerErrors(form: FormGroup, errors: { field?: string; message: string }[]): string[] {
+  const others: string[] = [];
+  for (const { field, message } of errors) {
+    const control = field ? form.get(field.replace(/\[(\d+)\]/g, '.$1')) : null;   // meals[1].portions -> meals.1.portions
+    if (!control) {
+      others.push(message);
+      continue;
+    }
+    control.setErrors({ ...control.errors, server: [...(control.errors?.['server'] ?? []), message] });
+    control.markAsTouched();
+  }
+  return others;
+}
+```
+
+Angular usuwa błąd `server`, gdy użytkownik zmieni pole. Pole, które w dokumencie nie może być `null`, potrzebuje w formularzu
+wartości początkowej: `false` dla `boolean`, a nie `null`.
+
+### Wartości ustawiane przez serwer
+
+Akcja często kopiuje do wiadomości wartość z adresu. Oznacz taką właściwość atrybutem `[ReadOnly(true)]` z
+`System.ComponentModel`, a dokument nie będzie jej wymagał od klientów:
+
+```csharp
+public class CheckoutOrder
+{
+    [ReadOnly(true)]                  // request.Number = number, z adresu
+    public string Number { get; set; } = string.Empty;
+
+    public string Provider { get; set; } = string.Empty;
+}
+```
+
+Biblioteka niczego nie zgaduje: właściwość, która ma tylko taką samą nazwę jak parametr z adresu, zostaje w dokumencie. Atrybut
+zmienia dokument, a nie JSON: wartość, którą klient mimo to wyśle, zostanie odczytana, więc akcja musi ją nadpisać.
+
 ### Serwer testowy
 
 Domyślna publikacja nie zawiera ani pliku, ani stron. Żeby pokazać je na serwerze testowym, opublikuj dla niego dokument i włącz
@@ -191,8 +250,8 @@ git diff --exit-code -- src/Shop.Api/openapi
   schemat domyślny.
 - Domyślna polityka autoryzacji (fallback policy) obejmuje też dokument i strony: wymagają wtedy zalogowanego użytkownika.
 - Endpointy tylko dla środowiska Development są zmapowane w chwili zapisu dokumentu. Pomiń je przez `.ExcludeFromDescription()`.
-- Właściwość treści żądania, która powtarza parametr z adresu (`request.Number = number`), jest pomijana tylko wtedy, gdy typ jest
-  wyłącznie treścią żądania. Typ, który jest też zwracany, ją zachowuje.
+- Właściwość oznaczona `[ReadOnly(true)]` jest pomijana tylko wtedy, gdy typ jest wyłącznie treścią żądania. Typ, który jest też
+  zwracany, ją zachowuje; zostaje również właściwość ze słowem kluczowym `required`, bo JSON musi ją zawierać.
 
 ---
 
@@ -243,6 +302,10 @@ In the csproj: <GenerateDocumentationFile>true</GenerateDocumentationFile> for t
 - Never put the document in wwwroot, and do not call MapOpenApi(): the file is the only source
 - Register validators in the container (AddValidatorsFromAssemblyContaining<T>()), otherwise their rules are missing
 - Keep the validation on the server: Must, conditions and database checks are not in the document
+- Give a rule that always applies a chain of its own, apart from rules with When or Unless, otherwise it is missing as well
+- Answer validation errors with the names of the JSON (meals[1].portions), so that a form can show them at the field
 - Skip migrations and other work at start when app.Environment.IsGeneratingOpenApiDocument() is true
 - Mark development-only endpoints with ExcludeFromDescription()
+- Mark a body property the action sets itself (from the route, from the user) with [ReadOnly(true)] from System.ComponentModel, and
+  always overwrite it in the action: the mark changes the document only
 ````

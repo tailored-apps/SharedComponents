@@ -36,10 +36,12 @@ dotnet run --project samples/TailoredApps.Shared.Demo.OpenApi --launch-profile p
 | Rejestracja | `Program.cs`, kroki 1, 2 i 7 | `/scalar`, `/swagger`, `/openapi/v1.json` |
 | Dokument zapisywany przez build | plik projektu | `openapi/openapi.json`, w repozytorium |
 | Reguły walidacji w schematach | `Guests/Validators.cs` | schemat `RegisterGuest`; formularz pod `/` |
-| Reguły, których schemat nie wyrazi | `Validators.cs`, druga grupa | odpowiedź 400 z `POST /guests` |
+| Reguły, których schemat nie wyrazi | `Guests/Validators.cs`, druga grupa | odpowiedź 400 z `POST /guests` |
+| Reguły z warunkami, na komendzie i na modelach w niej | `Catering/Validators.cs` | schemat `OrderCatering`: `address` nie jest `required`; odpowiedź 400 z `POST /catering` |
+| Błędy nazwane jak w dokumencie, dla formularza | `JsonFieldNamesProvider.cs` | `meals[1].portions` w odpowiedzi 400 z `POST /catering` |
 | Komentarze XML | `Guests/Messages.cs`, opisy endpointów | opisy w Scalarze i w formularzu |
 | `operationId` z `WithName`, ze ścieżki, z nazwy akcji | `GuestEndpoints.cs`, `GuestsController.cs` | `registerGuest`, `getGuestsByGuestId`, `changeSeats` |
-| Wartość, którą serwer bierze z adresu | `ChangeSeats.GuestId` | schemat `ChangeSeats` ma tylko `seats` |
+| Wartość, którą serwer bierze z adresu | `[ReadOnly(true)]` na `ChangeSeats.GuestId` | schemat `ChangeSeats` ma tylko `seats` |
 | Właściwość tylko do odczytu nie jest parametrem | `GuestSearch.IsEmpty` | `GET /guests` |
 | Token Bearer | `Program.cs`, krok 4; `RequireAuthorization()` | kłódka przy `DELETE /guests/{guestId}` |
 | Pominięty endpoint deweloperski | `Program.cs`, krok 6 | brak `/dev/token` w dokumencie |
@@ -58,12 +60,16 @@ curl -X POST http://localhost:5090/guests -H "Content-Type: application/json" \
 curl -X POST http://localhost:5090/guests -H "Content-Type: application/json" \
   -d '{"fullName":"Ada Example","email":"ada@demo.example","invitationCode":"ABC-1234","seats":1,"workshops":["Knitting"],"paidByCompany":true}'
 
+# A condition: delivered to the US, so the state is needed, and a special meal needs its allergens and a note
+curl -X POST http://localhost:5090/catering -H "Content-Type: application/json" \
+  -d '{"email":"ada@demo.example","delivery":true,"address":{"street":"Main 1","country":"US"},"meals":[{"name":"Cake","portions":1,"special":true}]}'
+
 # Usunięcie gościa wymaga tokenu
 token=$(curl -s -X POST http://localhost:5090/dev/token | sed -E 's/.*"accessToken":"([^"]+)".*/\1/')
 curl -i -X DELETE http://localhost:5090/guests/1 -H "Authorization: Bearer $token"
 ```
 
-Zmień teraz regułę w `Validators.cs`, na przykład `InclusiveBetween(1, 5)` na `(1, 3)`, i uruchom projekt ponownie: nowy limit
+Zmień teraz regułę w `Guests/Validators.cs`, na przykład `InclusiveBetween(1, 5)` na `(1, 3)`, i uruchom projekt ponownie: nowy limit
 mają dokument, Scalar i formularz.
 
 ## Publikacja

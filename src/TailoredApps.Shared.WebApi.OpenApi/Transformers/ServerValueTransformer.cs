@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http.Json;
@@ -17,13 +19,14 @@ namespace TailoredApps.Shared.WebApi.OpenApi.Transformers;
 
 /// <summary>
 /// Removes values from the request side of the document that the server has from elsewhere: query parameters made of
-/// read-only properties (nothing can be bound to them), and body properties that repeat a route parameter, which the
-/// action copies into the message (<c>request.Number = number</c>).
+/// read-only properties (nothing can be bound to them), and body properties marked with <c>[ReadOnly(true)]</c>, which
+/// the action sets itself (<c>request.Number = number</c>). Only the mark counts: a body property with the name of a
+/// route parameter can be a value of its own.
 /// </summary>
 internal sealed class ServerValueTransformer : IOpenApiOperationTransformer, IOpenApiDocumentTransformer
 {
     /// <summary>Key of the note the operation step leaves for the document step. Metadata is not written to the document.</summary>
-    private const string RouteValuesKey = "TailoredApps.RouteValues";
+    private const string ServerValuesKey = "TailoredApps.ServerValues";
 
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
@@ -40,30 +43,22 @@ internal sealed class ServerValueTransformer : IOpenApiOperationTransformer, IOp
         if (body?.Type is null)
             return Task.CompletedTask;
 
-        var routeNames = parameters
-            .Where(parameter => parameter.Source == BindingSource.Path)
-            .Select(parameter => parameter.Name)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (routeNames.Count == 0)
-            return Task.CompletedTask;
-
-        // A property the serializer requires (the C# keyword "required") has to be sent, whatever the route says.
+        // A property the serializer requires (the C# keyword "required") has to be sent, whatever the mark says.
         var json = context.ApplicationServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
-        var routeValues = json.GetTypeInfo(body.Type).Properties
-            .Where(property => !property.IsRequired && routeNames.Contains(property.Name))
+        var serverValues = json.GetTypeInfo(body.Type).Properties
+            .Where(property => !property.IsRequired && IsMarkedReadOnly(property))
             .Select(property => property.Name)
             .ToHashSet(StringComparer.Ordinal);
 
-        if (routeValues.Count > 0)
-            (operation.Metadata ??= new Dictionary<string, object>())[RouteValuesKey] = routeValues;
+        if (serverValues.Count > 0)
+            (operation.Metadata ??= new Dictionary<string, object>())[ServerValuesKey] = serverValues;
 
         return Task.CompletedTask;
     }
 
     /// <summary>
-    /// A schema is shared by everything that refers to it. It is changed only when it is nothing but a request body,
-    /// and only by the values that come from the route in every operation that uses it: in a response, or in an
-    /// operation without that route parameter, the property means something.
+    /// A schema is shared by everything that refers to it. It is changed only when it is nothing but a request body: in a
+    /// response the property means something.
     /// </summary>
     public async Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
@@ -72,9 +67,9 @@ internal sealed class ServerValueTransformer : IOpenApiOperationTransformer, IOp
             .SelectMany(operation => (operation.RequestBody?.Content?.Values ?? [])
                 .Select(content => (content.Schema as OpenApiSchemaReference)?.Reference.Id)
                 .OfType<string>()
-                .Select(id => (Id: id, RouteValues: RouteValues(operation))))
+                .Select(id => (Id: id, ServerValues: ServerValues(operation))))
             .GroupBy(body => body.Id, StringComparer.Ordinal)
-            .Where(group => group.All(body => body.RouteValues.Count > 0))
+            .Where(group => group.All(body => body.ServerValues.Count > 0))
             .ToList();
         if (bodies.Count == 0)
             return;
@@ -87,7 +82,7 @@ internal sealed class ServerValueTransformer : IOpenApiOperationTransformer, IOp
             if (document.Components?.Schemas?.TryGetValue(body.Key, out var schema) != true || schema is not OpenApiSchema target)
                 continue;
 
-            foreach (var name in body.Select(use => use.RouteValues.AsEnumerable()).Aggregate((all, next) => all.Intersect(next)).ToList())
+            foreach (var name in body.First().ServerValues)   // the same in every use: they belong to the type
             {
                 target.Properties?.Remove(name);
                 target.Required?.Remove(name);
@@ -95,8 +90,12 @@ internal sealed class ServerValueTransformer : IOpenApiOperationTransformer, IOp
         }
     }
 
-    private static HashSet<string> RouteValues(OpenApiOperation operation)
-        => operation.Metadata?.TryGetValue(RouteValuesKey, out var value) == true ? (HashSet<string>)value : [];
+    private static HashSet<string> ServerValues(OpenApiOperation operation)
+        => operation.Metadata?.TryGetValue(ServerValuesKey, out var value) == true ? (HashSet<string>)value : [];
+
+    private static bool IsMarkedReadOnly(JsonPropertyInfo property)
+        => property.AttributeProvider?.GetCustomAttributes(typeof(ReadOnlyAttribute), inherit: true)
+            .OfType<ReadOnlyAttribute>().Any(attribute => attribute.IsReadOnly) == true;
 
     private static bool IsReadOnlyQueryValue(ApiParameterDescription parameter)
         => parameter.Source == BindingSource.Query
