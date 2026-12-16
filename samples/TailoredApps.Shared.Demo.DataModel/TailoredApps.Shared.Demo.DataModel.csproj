@@ -7,6 +7,9 @@
 	-->
 	<PropertyGroup>
 		<RootNamespace>TailoredApps.Demo.DataModel</RootNamespace>
+		<!-- The comments of the messages go into the OpenAPI document of the service; not every type has one (CS1591). -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

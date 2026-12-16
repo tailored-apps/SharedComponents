@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conference guests</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    small { display: block; font-weight: 400; color: #555; }
+    input:not([type=checkbox]) { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; }
+    code { font-size: .85rem; color: #555; }
+    .error { color: #b00020; font-weight: 400; }
+    button { margin-top: 1.5rem; padding: .6rem 1.2rem; font: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Register a guest</h1>
+  <p>This page contains no rules. It reads <code>/openapi/v1.json</code> and gives every field the limits of the
+    <code>RegisterGuest</code> schema, which come from <code>RegisterGuestValidator</code>. See also
+    <a href="/scalar/">Scalar</a> and <a href="/swagger/">Swagger UI</a>.</p>
+  <form id="form"></form>
+  <p id="result" role="status"></p>
+  <script type="module" src="form.js"></script>
+</body>
+</html>

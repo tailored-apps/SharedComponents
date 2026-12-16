@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "development": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5090",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    },
+    "staging": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5090",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Staging" }
+    },
+    "production": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5090",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Production" }
+    }
+  }
+}

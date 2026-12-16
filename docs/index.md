@@ -37,6 +37,7 @@ Witaj w dokumentacji **TailoredApps Shared Components** — zestawu wielokrotneg
 | [Payments.Provider.Tpay](Libraries/Payments/Providers/Tpay.md) | `TailoredApps.Shared.Payments.Provider.Tpay` | Integracja Tpay |
 | [Querying](Libraries/Querying/index.md) | `TailoredApps.Shared.Querying` | Bazowe klasy do zapytań: `QueryBase`, `PagedAndSortedQuery`, `IPagedResult` |
 | [WebApi](Libraries/WebApi/index.md) | `TailoredApps.Shared.WebApi` | Produkcyjne defaulty Web API: OpenTelemetry (metryki/tracing/logi przez OTLP), health checks, resilience HTTP |
+| [WebApi.OpenApi](Libraries/WebApi/OpenApi.md) | `TailoredApps.Shared.WebApi.OpenApi` | Dokument OpenAPI zapisywany przez build, z regułami FluentValidation; Scalar i Swagger UI w Development |
 
 ---
 

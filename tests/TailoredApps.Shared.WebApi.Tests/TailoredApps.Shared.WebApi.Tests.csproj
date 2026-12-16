@@ -1,10 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-<ItemGroup>
+	<PropertyGroup>
+		<!-- WebApi.OpenApi brings the tool that writes the document of an application; a test project has none. -->
+		<OpenApiGenerateDocuments>false</OpenApiGenerateDocuments>
+	</PropertyGroup>
+
+	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="xunit" />
 		<PackageReference Include="xunit.runner.visualstudio">
@@ -19,6 +25,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\TailoredApps.Shared.WebApi\TailoredApps.Shared.WebApi.csproj" />
+		<ProjectReference Include="..\..\src\TailoredApps.Shared.WebApi.OpenApi\TailoredApps.Shared.WebApi.OpenApi.csproj" />
 	</ItemGroup>
 
 </Project>

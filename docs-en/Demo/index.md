@@ -5,7 +5,7 @@
     (see [Upgrading to 3.0](../Migration/v3.md)). It is not a NuGet package and is never published to nuget.org.
 
 `samples/` holds a small shop built the way a real service of ours is built: the contract, the logic and the HTTP host, with a browser
-client (Blazor WebAssembly) and a .NET Aspire host around them. Together they use **all 26 libraries together** with [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator) and
+client (Blazor WebAssembly) and a .NET Aspire host around them. Together they use **all 27 libraries together** with [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator) and
 [ForkForward.Mapper](https://www.nuget.org/packages/ForkForward.Mapper). It has a product catalogue, orders, payments through nine
 gateways, gateway notifications and a confirmation e-mail. It runs with no account and no network: the payment gateways are faked,
 e-mail goes to the console, and the database is SQLite in memory.
@@ -61,6 +61,7 @@ filter** commits or rolls back; the **exception provider** shapes the error. No 
 | Library | In the sample | How to see it |
 |---|---|---|
 | [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` and `MapTailoredWebApiDefaults()` in `Program.BuildApp` | `GET /health`, `GET /alive` |
+| [WebApi.OpenApi](../Libraries/WebApi/OpenApi.md) | `AddTailoredOpenApi()` and `MapTailoredOpenApi()` in `Program.BuildApp`; the document is `openapi/openapi.json` in the WebApi project | `/scalar`, `/swagger`, `GET /openapi/v1.json`; all features: [The OpenAPI sample](OpenApi.md) |
 | [DateTime](../Libraries/DateTime/index.md) | `AddDateTimeProvider()`; the order number, `CreatedAt`, `PaidAt` | the tests replace `TimeProvider` and check the times to the tick |
 | [ExceptionHandling](../Libraries/ExceptionHandling/index.md) | `ShopExceptionHandlingProvider`: a `ShopException` answers with its own status and message, everything else with the defaults | `GET /api/products/999` (404), a duplicate product (409) |
 | [EntityFramework](../Libraries/EntityFramework/index.md), [UnitOfWork.WebApiCore](../Libraries/EntityFramework/UnitOfWork.WebApiCore.md) | `ShopDataContext` with one `IModelBuilder` per feature, repositories on `IUnitOfWork<IShopDataContext>`, the transaction filter | `POST /api/orders` with a missing product: 400, and nothing is left in the database |

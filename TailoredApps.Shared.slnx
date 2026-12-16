@@ -27,6 +27,7 @@
     <Project Path="samples/TailoredApps.Shared.Demo.AppHost/TailoredApps.Shared.Demo.AppHost.csproj" />
     <Project Path="samples/TailoredApps.Shared.Demo.Client/TailoredApps.Shared.Demo.Client.csproj" />
     <Project Path="samples/TailoredApps.Shared.Demo.DataModel/TailoredApps.Shared.Demo.DataModel.csproj" />
+    <Project Path="samples/TailoredApps.Shared.Demo.OpenApi/TailoredApps.Shared.Demo.OpenApi.csproj" />
     <Project Path="samples/TailoredApps.Shared.Demo.Services/TailoredApps.Shared.Demo.Services.csproj" />
     <Project Path="samples/TailoredApps.Shared.Demo.WebApi/TailoredApps.Shared.Demo.WebApi.csproj" />
   </Folder>
@@ -56,6 +57,7 @@
     <Project Path="src/TailoredApps.Shared.Payments.Provider.Tpay/TailoredApps.Shared.Payments.Provider.Tpay.csproj" />
     <Project Path="src/TailoredApps.Shared.Payments/TailoredApps.Shared.Payments.csproj" />
     <Project Path="src/TailoredApps.Shared.Querying/TailoredApps.Shared.Querying.csproj" />
+    <Project Path="src/TailoredApps.Shared.WebApi.OpenApi/TailoredApps.Shared.WebApi.OpenApi.csproj" />
     <Project Path="src/TailoredApps.Shared.WebApi/TailoredApps.Shared.WebApi.csproj" />
   </Folder>
   <Folder Name="/tests/">

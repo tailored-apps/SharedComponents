@@ -10,7 +10,7 @@ runtime has to be installed as well for the `net10.0` test runs.
 ## Build
 - Build solution: `dotnet build TailoredApps.Shared.slnx`
 - Build specific project: `dotnet build src/TailoredApps.Shared.DateTime/TailoredApps.Shared.DateTime.csproj`
-- Every library has `GeneratePackageOnBuild`, so a build also packs: `-c Release` leaves all 26 packages in `artifacts/package/release/`.
+- Every library has `GeneratePackageOnBuild`, so a build also packs: `-c Release` leaves all 27 packages in `artifacts/package/release/`.
 
 ## Build output
 - `Directory.Build.props` sets `UseArtifactsOutput`, so nothing is written to per-project `bin/` or `obj/` folders.
@@ -45,11 +45,11 @@ runtime has to be installed as well for the `net10.0` test runs.
 
 # Architecture
 
-The repository is 26 NuGet packages (`TailoredApps.Shared.*`) under `src/`, with one test project per library family under `tests/`.
+The repository is 27 NuGet packages (`TailoredApps.Shared.*`) under `src/`, with one test project per library family under `tests/`.
 Every library is consumed through dependency-injection extension methods. All packages are released together under a single version
 taken from the git tag.
 
-The one application is the sample service in `samples/` (namespace `TailoredApps.Demo.*`, never packed): a shop Web API that uses all 26
+The main application is the sample service in `samples/` (namespace `TailoredApps.Demo.*`, never packed): a shop Web API that uses all 27
 libraries, laid out like our real services - `TailoredApps.Shared.Demo.DataModel` (messages, responses, models per feature),
 `.Demo.Services` (entities, `ShopDataContext`, repositories on the unit of work, handlers with one interface each, validators, policies,
 mediator processors, mapper profiles; no ASP.NET Core) and `.Demo.WebApi` (`Program` + `Startup`, thin controllers sending messages with
@@ -70,7 +70,7 @@ with the other tests. A new library is added to the demo with a test of its scen
 
 ## Build configuration shared by every project
 - `Directory.Build.props` (root): artifacts output, `TargetFrameworks` (`net10.0;net11.0` for every project) and `LangVersion=latest`, so both target frameworks compile with the same C# version. It stamps the build time into `SourceRevisionId` for Release builds only, and a Debug build carries no commit id either: a value that changes with every build (or commit) made every build recompile everything and renamed the content-named files of the WebAssembly client each time.
-- `TreatWarningsAsErrors` and `MSBuildTreatWarningsAsErrors` are on for every project (`Directory.Build.props`), NuGet audit included (`NU1901`-`NU1904`): a new advisory for a transitive package breaks the build without a code change. Fix it with a direct reference to the patched version (see `Microsoft.Bcl.Cryptography`). Let a warning through only in the project it concerns, with the reason in a comment.
+- `TreatWarningsAsErrors` and `MSBuildTreatWarningsAsErrors` are on for every project (`Directory.Build.props`), NuGet audit included (`NU1901`-`NU1904`): a new advisory for a transitive package breaks the build without a code change. Fix it with a direct reference to the patched version (see `Microsoft.Bcl.Cryptography`). Let a warning through only in the project it concerns, with the reason in a comment. One exception: in test projects a run with `CollectCoverage=true` leaves `MSBuildTreatWarningsAsErrors` off (`tests/Directory.Build.props`), because coverlet reports a missing hits file at random.
 - `eng/RuntimeAsync.targets` (imported by `src/Directory.Build.targets` and `samples/Directory.Build.targets`): turns on runtime async for the `net11.0` assets of the libraries and the demo (`UseRuntimeAsync`, opt out per project or per build). Tests are compiled the classic way on purpose. Never set `Features` or `EnablePreviewFeatures` in a csproj.
 - Trimming and NativeAOT: options are bound by the generated configuration binder (`EnableConfigurationBindingGenerator` in `src/Directory.Build.props`; `Email.Office365` opts out because of its certificate options). A library that is AOT-safe sets `<IsAotCompatible>true</IsAotCompatible>` in its csproj; `eng/AotCompatible.globalconfig` then turns every trimming/AOT analyzer warning into an error there. JSON in those libraries goes through a `JsonSerializerContext` (`JsonSerializer` with a `JsonTypeInfo`, never the reflection overloads); generic parameters that reach the container carry `DynamicallyAccessedMembers`.
 - `tests/TailoredApps.Shared.AotSmoke` (console: payments, options, signatures, the mediator with its behaviors but no cache), `tests/TailoredApps.Shared.AotSmoke.Web` (minimal API: WebApi, ExceptionHandling, Email, `[Authorize]` with JWT) and `tests/TailoredApps.Shared.AotSmoke.Caching` (the mediator response cache) are applications, not test projects: the *NativeAOT smoke test* job publishes them with NativeAOT for `net10.0` and `net11.0` on Linux and Windows and runs them. Together they reference exactly the `IsAotCompatible` libraries; add a library and a check there when it becomes AOT-safe. The first two allow no trim/AOT warning at all. The caching one exists because `Microsoft.Extensions.Caching.Hybrid` still reports warnings for a JSON fallback: it lets `IL2026`/`IL2070`/`IL3050` through and the job fails when such a warning names any other assembly - never loosen the other two instead. Publishing needs clang and zlib (Linux) or the C++ build tools (Windows). With Visual Studio 2026 a `net10.0` publish fails unless `C:\Program Files (x86)\Microsoft Visual Studio\Installer` (vswhere.exe) is on the PATH.
@@ -110,7 +110,13 @@ with the other tests. A new library is added to the demo with a test of its scen
   The `*.MinimalApi` packages were added next to the existing libraries on purpose: the MVC ones were not changed.
 - **Email** - `IEmailProvider` with SMTP, console and Office365 providers (`Register*Provider()`), and message builders that HTML-encode template variables.
 - **WebApi** - `builder.AddTailoredWebApiDefaults()` and `app.MapTailoredWebApiDefaults()` wire OpenTelemetry (OTLP), health checks and HTTP
-  client resilience with service discovery from the `WebApiDefaults` configuration section.
+  client resilience with service discovery from the `WebApiDefaults` configuration section. `WebApi.OpenApi` (`AddTailoredOpenApi()`,
+  `MapTailoredOpenApi()`) has the build write `openapi/openapi.json` with the FluentValidation rules in it and serves that file with Scalar
+  and Swagger UI in Development; nothing is generated at run time. Its `build/*.targets` replaces the `GenerateOpenApiDocuments` target of
+  `Microsoft.Extensions.ApiDescription.Server` and keeps the file out of the publish output. After changing a message, validator or
+  endpoint of the demo, build it (Debug, both frameworks) and commit the document: the PR job *OpenAPI document is current* compares it.
+  `samples/TailoredApps.Shared.Demo.OpenApi` (one project, `net10.0` only, port 5090) shows every feature of this library and commits its
+  document too; a new feature of the library gets a place there, a row in its README and `docs*/Demo/OpenApi.md`, and a check in `OpenApiSampleTests`.
 
 `Payments.Tests` covers the core library and every provider; `Mediator.Tests` also covers `Mediator.Email` and `Mediator.PagedRequest`; `Email.Tests` also covers `Email.Office365`.
 
@@ -122,7 +128,7 @@ with the other tests. A new library is added to the demo with a test of its scen
 - `release/2.1` is the **2.1.x** maintenance line (branched from `v2.1.0`): fixes only, tagged `v2.1.N` from that branch, compatible with `2.0.0`.
 - `release/1.x` is the **1.6.x** maintenance line (it still builds `net8.0`, `net9.0` and the `netstandard` assets): security fixes only,
   tagged `v1.6.N` from that branch, binary compatible with `1.6.0`.
-- Pushing any `v*` tag publishes all 26 packages to nuget.org and creates the GitHub Release. It cannot be undone, so never push a tag
+- Pushing any `v*` tag publishes all 27 packages to nuget.org and creates the GitHub Release. It cannot be undone, so never push a tag
   unless explicitly asked. `release.yml` uses nuget.org Trusted Publishing (GitHub OIDC, environment `nuget`, secret `NUGET_USER`) - there is
   no stored API key. The job fails if any package push fails; when checking a release, read the push step, not just the run colour.
 - Pull requests target `master` (or `release/**`) and are squash-merged. PR checks: *Build & Test PR* (Windows, includes the public API comparison) and *Docs guard*.

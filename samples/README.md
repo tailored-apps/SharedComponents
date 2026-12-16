@@ -1,9 +1,15 @@
-# Sample service
+# Samples
+
+- The shop, described below: a service on all 27 libraries.
+- [TailoredApps.Shared.Demo.OpenApi](TailoredApps.Shared.Demo.OpenApi/README.md): one small project with every feature of
+  `TailoredApps.Shared.WebApi.OpenApi` (the OpenAPI document with the validation rules, Scalar, Swagger UI).
+
+# The shop
 
 A small shop built the way a real service is built on the `TailoredApps.Shared.*` libraries, with
 [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator) and
 [ForkForward.Mapper](https://www.nuget.org/packages/ForkForward.Mapper): a product catalogue, orders, payments through nine
-gateways, gateway notifications and a confirmation e-mail. It uses all 26 libraries and runs with no account and no network: the
+gateways, gateway notifications and a confirmation e-mail. It uses all 27 libraries and runs with no account and no network: the
 payment gateways are faked, e-mail goes to the console, and the database is SQLite in memory.
 
 It is not a NuGet package. `tests/TailoredApps.Shared.IntegrationTests` starts it in memory and drives it over HTTP; CI runs

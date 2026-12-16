@@ -52,7 +52,8 @@ public static class DevelopmentGateway
                 return response.Accepted ? Results.Ok(response) : Results.BadRequest(response);
             })
             .WithExceptionHandling()
-            .WithUnitOfWorkTransaction();
+            .WithUnitOfWorkTransaction()
+            .ExcludeFromDescription();   // not part of the contract of the service
 
         return app;
     }

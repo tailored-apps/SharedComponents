@@ -6,4 +6,8 @@
 	-->
 	<Import Project="$(MSBuildThisFileDirectory)../eng/RuntimeAsync.targets" />
 
+	<!-- See TailoredApps.Shared.Demo.WebApi.csproj. Here, because it has to come after the targets of the packages. -->
+	<Import Project="$(MSBuildThisFileDirectory)../src/TailoredApps.Shared.WebApi.OpenApi/build/TailoredApps.Shared.WebApi.OpenApi.targets"
+			Condition="'$(ImportTailoredOpenApiTargets)' == 'true' and '$(TargetFramework)' != ''" />
+
 </Project>

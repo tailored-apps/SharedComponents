@@ -1,0 +1,24 @@
+<Project>
+
+	<!--
+		Defaults of the OpenAPI document that is written when the application is built. Everything here can be set
+		in the project file, which is read later.
+	-->
+	<PropertyGroup>
+		<!--
+			Next to the project file, so that it is committed and a change of the contract shows in a pull request.
+			Microsoft.Extensions.ApiDescription.Server has already put its own default (obj/) in the property.
+		-->
+		<OpenApiDocumentsDirectory Condition="'$(OpenApiDocumentsDirectory)' == '' or '$(OpenApiDocumentsDirectory)' == '$(BaseIntermediateOutputPath)'">$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
+
+		<!-- Writing the document starts the application, so a Release build (a server, a container image) does not do it. -->
+		<OpenApiGenerateDocumentsOnBuild Condition="'$(OpenApiGenerateDocumentsOnBuild)' == '' and '$(Configuration)' != '' and '$(Configuration)' != 'Debug'">false</OpenApiGenerateDocumentsOnBuild>
+
+		<!-- The environment the application is started in. Development is the one with a complete local configuration. -->
+		<OpenApiGenerationEnvironment Condition="'$(OpenApiGenerationEnvironment)' == ''">Development</OpenApiGenerationEnvironment>
+
+		<!-- true puts the document in the publish output, for a test server that shows it. -->
+		<OpenApiPublishDocuments Condition="'$(OpenApiPublishDocuments)' == ''">false</OpenApiPublishDocuments>
+	</PropertyGroup>
+
+</Project>
