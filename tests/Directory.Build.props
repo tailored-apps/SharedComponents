@@ -8,4 +8,14 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
+	<!--
+		A run with coverage only: coverlet sometimes warns that the hits file of a module is missing. The same tests
+		give the warning in one run and not in the next, and it has no code that could be let through on its own, so it
+		must not fail the tests. Warnings of the compiler, the analyzers and NuGet stay errors here
+		(TreatWarningsAsErrors), and a build without coverage keeps both switches.
+	-->
+	<PropertyGroup Condition="'$(CollectCoverage)' == 'true'">
+		<MSBuildTreatWarningsAsErrors>false</MSBuildTreatWarningsAsErrors>
+	</PropertyGroup>
+
 </Project>
