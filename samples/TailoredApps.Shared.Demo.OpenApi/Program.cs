@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using TailoredApps.Demo.OpenApi.Catering;
 using TailoredApps.Demo.OpenApi.Guests;
 using TailoredApps.Shared.ExceptionHandling.Interfaces;
 using TailoredApps.Shared.ExceptionHandling.MinimalApi;
-using TailoredApps.Shared.ExceptionHandling.Providers;
 using TailoredApps.Shared.ExceptionHandling.WebApiCore.Middleware;
 using TailoredApps.Shared.WebApi.OpenApi;
 
@@ -33,7 +33,8 @@ public class Program
         builder.Services.AddAuthorization();
 
         builder.Services.AddControllers();
-        builder.Services.AddExceptionHandlingForMinimalApi<IExceptionHandlingProvider, DefaultExceptionHandlingProvider>();
+        // The fields of an error are named as in the document, so that a form can show the error at its field.
+        builder.Services.AddExceptionHandlingForMinimalApi<IExceptionHandlingProvider, JsonFieldNamesProvider>();
         builder.Services.AddSingleton<GuestList>();
 
         var app = builder.Build();
@@ -51,6 +52,7 @@ public class Program
 
         app.MapControllers();
         app.MapGuestEndpoints();
+        app.MapCateringEndpoints();
 
         // 6. A development endpoint is mapped while the document is written, so it has to be left out explicitly.
         if (app.Environment.IsDevelopment())

@@ -17,7 +17,7 @@ file, with the rules of your **FluentValidation** validators in the schemas. The
   every `*.json` file of a project, so the directory alone would not be enough.)
 - **Development only by default.** The document, Scalar and Swagger UI can be switched separately by configuration.
 - **Ready for client generators:** OpenAPI 3.1 on every target framework, a unique `operationId` for every operation, numbers
-  described as numbers, and no request properties that the server fills from the route.
+  described as numbers, and no request properties that you marked as set by the server.
 
 A sample in one project that shows all of it: [The OpenAPI sample](../../Demo/OpenApi.md).
 
@@ -148,6 +148,65 @@ npx orval --input ../Shop.Api/openapi/openapi.json --output ./src/api
 
 A number with `GreaterThan(0)` is not `required`, because the rule alone does not say so; add `NotEmpty()` when it is.
 
+### Conditions, and errors in an Angular form
+
+A rule with a condition is not in the document, and the field is not `required` there, because it is not always. The form
+accepts such a request, the server answers 400, and the form has to show the error at the right field.
+
+```csharp
+RuleFor(order => order.PickedUpBy).MaximumLength(60);                              // in the document
+RuleFor(order => order.PickedUpBy).NotEmpty().Unless(order => order.Delivery);     // on the server only
+```
+
+A condition at the end of a chain is one for the whole chain, so a rule that always applies needs a chain of its own, as above, or
+`ApplyConditionTo.CurrentValidator` in the condition. Otherwise it disappears from the document as well.
+
+For the error to find its field, both have to have the same name. FluentValidation reports `Meals[1].Portions`, while the
+document and the JSON say `meals` and `portions`, and `form.get('Meals')` is `null` in Angular. The sample has an
+`IExceptionHandlingProvider` that answers with the names of the JSON:
+[`JsonFieldNamesProvider`](https://github.com/tailored-apps/SharedComponents/blob/master/samples/TailoredApps.Shared.Demo.OpenApi/JsonFieldNamesProvider.cs).
+Then this is enough in Angular:
+
+```typescript
+import { FormGroup } from '@angular/forms';
+
+/** Shows every error at its field; returns the messages that belong to none. */
+export function showServerErrors(form: FormGroup, errors: { field?: string; message: string }[]): string[] {
+  const others: string[] = [];
+  for (const { field, message } of errors) {
+    const control = field ? form.get(field.replace(/\[(\d+)\]/g, '.$1')) : null;   // meals[1].portions -> meals.1.portions
+    if (!control) {
+      others.push(message);
+      continue;
+    }
+    control.setErrors({ ...control.errors, server: [...(control.errors?.['server'] ?? []), message] });
+    control.markAsTouched();
+  }
+  return others;
+}
+```
+
+Angular removes the `server` error when the user changes the field. A field that is not nullable in the document needs an initial
+value in the form: `false` for a `boolean`, not `null`.
+
+### Values the server sets
+
+An action often copies a value from the route into the message. Mark such a property with `[ReadOnly(true)]` from
+`System.ComponentModel`, and clients are not asked to send it:
+
+```csharp
+public class CheckoutOrder
+{
+    [ReadOnly(true)]                  // request.Number = number, from the route
+    public string Number { get; set; } = string.Empty;
+
+    public string Provider { get; set; } = string.Empty;
+}
+```
+
+Nothing is guessed: a property that only has the name of a route parameter stays in the document. The mark changes the document,
+not the JSON: a value that a client sends anyway is still read, so the action has to overwrite it.
+
 ### A test server
 
 The default publish has neither the file nor the pages. To show them on a test server, publish the document for it and switch
@@ -191,8 +250,8 @@ git diff --exit-code -- src/Shop.Api/openapi
   accepts one.
 - A fallback authorization policy also covers the document and the pages: they need a signed-in user then.
 - Development-only endpoints are mapped when the document is written. Leave them out with `.ExcludeFromDescription()`.
-- A property of a request body that repeats a route parameter (`request.Number = number`) is left out only when the type is
-  nothing but a request body. A type that is also returned keeps it.
+- A property marked with `[ReadOnly(true)]` is left out only when the type is nothing but a request body. A type that is also
+  returned keeps it, and so does a property with the C# keyword `required`, which the JSON has to contain.
 
 ---
 
@@ -243,6 +302,10 @@ In the csproj: <GenerateDocumentationFile>true</GenerateDocumentationFile> for t
 - Never put the document in wwwroot, and do not call MapOpenApi(): the file is the only source
 - Register validators in the container (AddValidatorsFromAssemblyContaining<T>()), otherwise their rules are missing
 - Keep the validation on the server: Must, conditions and database checks are not in the document
+- Give a rule that always applies a chain of its own, apart from rules with When or Unless, otherwise it is missing as well
+- Answer validation errors with the names of the JSON (meals[1].portions), so that a form can show them at the field
 - Skip migrations and other work at start when app.Environment.IsGeneratingOpenApiDocument() is true
 - Mark development-only endpoints with ExcludeFromDescription()
+- Mark a body property the action sets itself (from the route, from the user) with [ReadOnly(true)] from System.ComponentModel, and
+  always overwrite it in the action: the mark changes the document only
 ````

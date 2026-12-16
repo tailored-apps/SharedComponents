@@ -81,7 +81,8 @@ public class OpenApiDocumentSettings
 
     /// <summary>
     /// Leaves out what a client cannot or does not have to send: read-only properties of a query object, and
-    /// properties of a request body that the action fills from the route. Default <c>true</c>.
+    /// properties of a request body marked with <see cref="System.ComponentModel.ReadOnlyAttribute"/>
+    /// (<c>[ReadOnly(true)]</c>), which the action sets itself, for example from the route. Default <c>true</c>.
     /// </summary>
     public bool OmitServerValues { get; set; } = true;
 

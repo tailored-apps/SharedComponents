@@ -174,6 +174,47 @@
         ]
       }
     },
+    "/catering": {
+      "post": {
+        "tags": [
+          "Catering"
+        ],
+        "summary": "Orders food for a group of guests.",
+        "operationId": "orderCatering",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCatering"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CateringConfirmation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionHandlingResultModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/guests/{guestId}/seats": {
       "put": {
         "tags": [
@@ -279,6 +320,25 @@
   },
   "components": {
     "schemas": {
+      "CateringConfirmation": {
+        "required": [
+          "portions",
+          "delivery"
+        ],
+        "type": "object",
+        "properties": {
+          "portions": {
+            "type": "integer",
+            "description": "All portions together.",
+            "format": "int32"
+          },
+          "delivery": {
+            "type": "boolean",
+            "description": "Whether the food is delivered."
+          }
+        },
+        "description": "An accepted order."
+      },
       "ChangeSeats": {
         "required": [
           "seats"
@@ -294,6 +354,35 @@
           }
         },
         "description": "Changes the number of seats of a guest."
+      },
+      "DeliveryAddress": {
+        "required": [
+          "street",
+          "country"
+        ],
+        "type": "object",
+        "properties": {
+          "street": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "description": "Street and number."
+          },
+          "country": {
+            "minLength": 1,
+            "pattern": "^[A-Z]{2}$",
+            "type": "string",
+            "description": "The country, two letters."
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The state. Needed in the United States."
+          }
+        },
+        "description": "An address for a delivery."
       },
       "ExceptionHandlingResultModel": {
         "type": "object",
@@ -377,6 +466,95 @@
           }
         },
         "description": "A registered guest."
+      },
+      "Meal": {
+        "required": [
+          "name",
+          "portions"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "description": "The name on the menu."
+          },
+          "portions": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+            "description": "How many.",
+            "format": "int32"
+          },
+          "special": {
+            "type": "boolean",
+            "description": "Whether the kitchen has to prepare it separately."
+          },
+          "allergens": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What must not be in it. Needed for a special meal."
+          }
+        },
+        "description": "One kind of meal."
+      },
+      "OrderCatering": {
+        "required": [
+          "email",
+          "meals"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The confirmation is sent here.",
+            "format": "email"
+          },
+          "meals": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Meal"
+            },
+            "description": "The meals, at least one."
+          },
+          "delivery": {
+            "type": "boolean",
+            "description": "Whether the food is delivered. Otherwise somebody picks it up."
+          },
+          "address": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where to deliver. Needed with a delivery, and checked only then.",
+                "$ref": "#/components/schemas/DeliveryAddress"
+              }
+            ]
+          },
+          "pickedUpBy": {
+            "maxLength": 60,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who picks the food up. Needed without a delivery."
+          },
+          "note": {
+            "maxLength": 200,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A note for the kitchen. Needed when one of the meals is special."
+          }
+        },
+        "description": "Orders food for a group of guests."
       },
       "ProblemDetails": {
         "type": "object",
@@ -492,6 +670,9 @@
   "tags": [
     {
       "name": "Guests"
+    },
+    {
+      "name": "Catering"
     }
   ]
 }

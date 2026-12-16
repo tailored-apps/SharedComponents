@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace TailoredApps.Demo.OpenApi.Guests;
 
 /// <summary>Registers a guest for the conference.</summary>
@@ -32,8 +34,10 @@ public class RegisterGuest
 public class ChangeSeats
 {
     /// <summary>
-    /// The guest. The action copies it from the route, so a client does not send it and the document leaves it out.
+    /// The guest. The action copies it from the route, so a client does not send it: the mark leaves it out of the
+    /// document.
     /// </summary>
+    [ReadOnly(true)]
     public int GuestId { get; set; }
 
     /// <summary>The new number of seats.</summary>
