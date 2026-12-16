@@ -61,6 +61,7 @@
 		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.*" />
 		<PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.*" />
 		<PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.*" />
+		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="10.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.*" />
@@ -89,6 +90,7 @@
 		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.*" />
 		<PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.*" />
 		<PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.*" />
+		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.*" />
 		<PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.*" />

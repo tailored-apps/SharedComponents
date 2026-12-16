@@ -46,6 +46,18 @@ pwsh ./scripts/New-BumpDocs.ps1 -RecordsPath ./bump-records.json
 
 Zmiany w zależnościach wprowadzone poza automatycznym bumpem.
 
+### 2026-12-16: dodano `Microsoft.Bcl.Cryptography`
+
+Wersja `10.0.2` ma podatność typu DoS o wysokiej wadze (NU1903, GHSA-jhxf-6qff-p2jg, CVE-2026-128145). Poprawione wersje to
+`10.0.16` i `11.0.1`. Ostrzeżenie zatrzymywało restore solucji, bo `TailoredApps.Shared.AotSmoke.Web` traktuje ostrzeżenia jako błędy.
+
+- To zależność przechodnia: wymaga jej `Microsoft.IdentityModel.Tokens`, który przychodzi z `Microsoft.Identity.Web.Certificate`
+  i z `Microsoft.AspNetCore.Authentication.JwtBearer`. Najnowszy `Microsoft.IdentityModel.Tokens` (`8.25.0`) nadal wskazuje `10.0.2`.
+- `TailoredApps.Shared.Email.Office365` ma teraz bezpośrednią referencję, więc aplikacje korzystające z tego pakietu też dostają
+  poprawioną wersję. Drugą referencję ma aplikacja testowa `TailoredApps.Shared.AotSmoke.Web`.
+- Wersja idzie za generacją runtime: `10.*` dla `net10.0`, `11.*` dla `net11.0`.
+- Referencję można usunąć, gdy `Microsoft.IdentityModel.Tokens` sam będzie wymagał poprawionej wersji.
+
 ### 2026-11-19: usunięto `Microsoft.Bcl.Memory`
 
 Referencja w `TailoredApps.Shared.MediatR.ML` była nadmiarowa, więc została usunięta razem z wpisem w

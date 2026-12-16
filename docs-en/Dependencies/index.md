@@ -46,6 +46,19 @@ pwsh ./scripts/New-BumpDocs.ps1 -RecordsPath ./bump-records.json
 
 Dependency changes made outside the automated bump.
 
+### 2026-12-16: `Microsoft.Bcl.Cryptography` added
+
+Version `10.0.2` has a high severity denial of service vulnerability (NU1903, GHSA-jhxf-6qff-p2jg, CVE-2026-128145). The patched
+versions are `10.0.16` and `11.0.1`. The warning stopped the restore of the solution, because `TailoredApps.Shared.AotSmoke.Web`
+treats warnings as errors.
+
+- It is a transitive dependency: `Microsoft.IdentityModel.Tokens` requires it, and comes with `Microsoft.Identity.Web.Certificate`
+  and with `Microsoft.AspNetCore.Authentication.JwtBearer`. The latest `Microsoft.IdentityModel.Tokens` (`8.25.0`) still asks for `10.0.2`.
+- `TailoredApps.Shared.Email.Office365` now references it directly, so applications that use this package get the patched version
+  as well. The other reference is in the test application `TailoredApps.Shared.AotSmoke.Web`.
+- The version follows the runtime generation: `10.*` for `net10.0`, `11.*` for `net11.0`.
+- The reference can be removed once `Microsoft.IdentityModel.Tokens` itself requires a patched version.
+
 ### 2026-11-19: `Microsoft.Bcl.Memory` removed
 
 The reference in `TailoredApps.Shared.MediatR.ML` was redundant, so it was removed together with its entry in
