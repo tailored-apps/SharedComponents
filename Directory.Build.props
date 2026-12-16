@@ -35,6 +35,18 @@
 	</PropertyGroup>
 
 	<!--
+		Every warning fails the build, in every project: compiler, analyzers, MSBuild and NuGet. That includes the
+		NuGet audit (NU1901-NU1904), so a newly published advisory for a package in the graph stops the build
+		without a change in this repository - see the manual changes in docs/Dependencies/index.md for an example.
+		Let a single warning through with NoWarn or WarningsNotAsErrors in the project it concerns, with the reason.
+	-->
+	<PropertyGroup>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<!-- The property above covers the compiler and NuGet; warnings of MSBuild itself and of its tasks need this one. -->
+		<MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+	</PropertyGroup>
+
+	<!--
 		Stamps the build time into the informational version of every assembly - of a Release build, which
 		is what gets packed and published. A Debug build is left without it on purpose: a value that changes
 		every second makes every build recompile every project, and gives the files of the sample's browser
