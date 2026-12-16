@@ -13,6 +13,16 @@ Integracja Unit of Work z ASP.NET Core Web API — eliminuje boilerplate polegaj
 - **Commituje** po pomyślnym wykonaniu (najpierw zapisuje oczekujące zmiany)
 - **Rollbackuje** w przypadku wyjątku lub gdy akcja zwróciła wynik 4xx/5xx
 
+```mermaid
+flowchart TB
+    request(["żądanie"]) --> action[["akcja kontrolera"]]
+    action -- "wynik bez błędu" --> commit["CommitTransaction()<br/>SaveChanges + COMMIT"]
+    action -- "wyjątek albo wynik 4xx/5xx" --> rollback["RollbackTransaction()"]
+    commit -. "commit się nie udał" .-> rollback
+    commit --> ok(["odpowiedź"])
+    rollback --> err(["odpowiedź błędu albo wyjątek"])
+```
+
 Filtr sam nie otwiera transakcji. Unit of Work otwiera ją leniwie: przy pierwszym `SaveChanges` / `SaveChangesAsync` (liczy się także commit na końcu akcji) albo gdy wywołasz `BeginTransactionManually()`. Zapytania wykonane wcześniej działają poza transakcją.
 
 Opcjonalnie możesz udekorować akcję atrybutem `[TransactionIsolationLevel(IsolationLevel.Serializable)]`, aby ustawić konkretny poziom izolacji dla danego endpointu. Atrybut jest odczytywany wyłącznie z metody akcji — umieszczony na klasie kontrolera nie ma żadnego efektu.

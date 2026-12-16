@@ -13,6 +13,16 @@ ASP.NET Core Web API integration for Unit of Work — eliminates the boilerplate
 - **Commits** on successful completion (pending changes are saved first)
 - **Rolls back** on exception or when the action returned a 4xx/5xx result
 
+```mermaid
+flowchart TB
+    request(["request"]) --> action[["controller action"]]
+    action -- "result without an error" --> commit["CommitTransaction()<br/>SaveChanges + COMMIT"]
+    action -- "exception, or a 4xx/5xx result" --> rollback["RollbackTransaction()"]
+    commit -. "the commit failed" .-> rollback
+    commit --> ok(["response"])
+    rollback --> err(["error response, or the exception"])
+```
+
 The filter does not open the transaction itself. The unit of work opens it lazily: on the first `SaveChanges` / `SaveChangesAsync` (the commit at the end of the action counts) or when you call `BeginTransactionManually()`. Queries executed before that moment run outside the transaction.
 
 Optionally decorate an action with `[TransactionIsolationLevel(IsolationLevel.Serializable)]` to set a specific isolation level for that endpoint. The attribute is read from the action method only - placed on a controller class it has no effect.

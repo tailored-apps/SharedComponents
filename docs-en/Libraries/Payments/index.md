@@ -112,7 +112,50 @@ or currency (`ArgumentException`) and an amount of zero or less (`ArgumentOutOfR
 
 **Breaking change (2.0):** code that creates a `PaymentRequest` without one of these three members no longer compiles.
 
+```mermaid
+sequenceDiagram
+    participant App as Application
+    participant Service as IPaymentService
+    participant Provider as IPaymentProvider
+    participant Gateway as Gateway
+    App->>Service: RegisterPayment(request)
+    Service->>Provider: RequestPayment (picked by its key)
+    Provider->>Gateway: HTTP
+    alt the gateway accepted the payment
+        Gateway-->>Provider: payment id, address of the payment page
+        Provider-->>App: PaymentResponse (RedirectUrl, PaymentUniqueId)
+    else the gateway refused it
+        Gateway-->>Provider: 4xx
+        Provider-->>App: PaymentStatus = Rejected
+    else an outage (5xx, 408, 429, no answer)
+        Provider--xApp: PaymentGatewayException
+    end
+```
+
 ### Handling webhooks
+
+```mermaid
+sequenceDiagram
+    participant Gateway as Gateway
+    participant App as Application
+    participant Service as IPaymentService
+    participant Provider as IWebhookPaymentProvider
+    Gateway->>App: HTTP notification
+    App->>Service: HandleWebhookAsync(key, request)
+    Service->>Provider: HandleWebhookAsync(request)
+    Provider->>Provider: verifies the signature (no secret = rejected)
+    alt wrong signature, unknown provider
+        Provider-->>App: PaymentWebhookRejected
+        App-->>Gateway: 4xx
+    else nothing to do
+        Provider-->>App: PaymentWebhookIgnored
+        App-->>Gateway: 2xx
+    else payment finished or rejected
+        Provider-->>App: PaymentWebhookProcessed (Payment)
+        App->>App: updates the order
+        App-->>Gateway: 2xx
+    end
+```
 
 ```csharp
 [ApiController]

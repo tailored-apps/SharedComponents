@@ -42,6 +42,18 @@ dotnet test tests/TailoredApps.Shared.IntegrationTests/TailoredApps.Shared.Integ
 
 ## The projects
 
+```mermaid
+flowchart LR
+    apphost["AppHost<br/>.NET Aspire"] -. "starts" .-> webapi
+    client["Client<br/>Blazor WebAssembly"] -- "HTTP /api" --> webapi["WebApi<br/>HTTP host"]
+    webapi --> services["Services<br/>logic"]
+    webapi --> model["DataModel<br/>contract"]
+    services --> model
+    client --> model
+    services --> db[("SQLite<br/>in memory")]
+    webapi -. "faked" .-> gateways["payment gateways"]
+```
+
 | Project | What it holds | Depends on |
 |---|---|---|
 | `TailoredApps.Shared.Demo.DataModel` | The contract. Per feature (`Catalog`, `Orders`): `Messages/Commands`, `Messages/Queries`, `Messages/Notifications`, `Responses/…`, `Model` | the mediator contracts, `Mediator.PagedRequest`, `Mediator.Caching`, `Payments` - no EF Core, no handlers |
@@ -148,6 +160,20 @@ spans, the structured log of the mediator's `LoggingBehavior`, and the metrics -
 ---
 
 ## A walk through the shop
+
+The walk takes an order through these statuses:
+
+```mermaid
+stateDiagram-v2
+    [*] --> New: POST /api/orders
+    New --> AwaitingPayment: checkout
+    AwaitingPayment --> Paid: payment finished
+    AwaitingPayment --> PaymentRejected: payment rejected
+    PaymentRejected --> AwaitingPayment: checkout again
+    New --> Cancelled: cancellation
+    AwaitingPayment --> Cancelled: cancellation
+    PaymentRejected --> Cancelled: cancellation
+```
 
 Every command works in Git Bash and in a Linux or macOS shell (`openssl` computes the notification signature).
 

@@ -29,8 +29,8 @@ export PATH="$PATH:/opt/homebrew/opt/dotnet/bin"
 dotnet restore
 
 # Dokumentacja
-pip install mkdocs-material
-mkdocs serve  # http://127.0.0.1:8000
+pip install zensical==0.1.6
+zensical serve -f mkdocs.yml  # http://localhost:8000
 ```
 
 ### Solution i katalog wyjściowy
@@ -75,6 +75,8 @@ Każda strona `docs/Libraries/<NazwaBiblioteki>/index.md` musi zawierać:
 ### Aktualizacja nawigacji
 
 Po dodaniu strony biblioteki zaktualizuj sekcję `nav:` w `mkdocs.yml` oraz tabelę bibliotek na `docs/index.md`.
+
+Diagramy zapisuj jako bloki kodu `mermaid`, ten sam diagram w obu językach. Build nie sprawdza składni Mermaid, więc obejrzyj stronę przez `zensical serve`. Kliknięcie diagramu otwiera go na całym oknie, z powiększaniem i przesuwaniem (`overrides/javascripts/diagrams.js`); w treści strony nic do tego nie trzeba.
 
 ### Dwa języki i README pakietu
 
@@ -161,7 +163,7 @@ Używasz biblioteki TailoredApps.Shared.XXXXX w projekcie .NET.
 - [ ] Strona dokumentacji w `docs/Libraries/`
 - [ ] `mkdocs.yml` nav zaktualizowany
 - [ ] Tabela na `docs/index.md` zaktualizowana
-- [ ] `mkdocs build --strict` przechodzi bez błędów
+- [ ] `zensical build --strict -f mkdocs.yml` i `zensical build --strict -f mkdocs-en.yml` przechodzą bez błędów
 - [ ] `dotnet build TailoredApps.Shared.slnx -c Release -p:ValidatePublicApi=true` przechodzi (brak zmian niekompatybilnych z 2.0.0)
 
 ---
@@ -192,6 +194,14 @@ dotnet build TailoredApps.Shared.slnx -c Release -p:ValidatePublicApi=true
 ---
 
 ## Wydawanie wersji (maintainerzy)
+
+```mermaid
+flowchart LR
+    branch["master, release/*"] --> tag["tag vX.Y.Z"]
+    tag --> notes["Release notes:<br/>GitHub Release"]
+    notes --> publish["Create Release:<br/>build, testy, publikacja"]
+    publish --> nuget[("nuget.org")]
+```
 
 Wypchnięcie tagu `vX.Y.Z` (lub wersji przedpremierowej, np. `v2.0.0-preview.1`) uruchamia workflow *Create Release* (`.github/workflows/release.yml`): buduje wszystkie biblioteki z wersją wziętą z tagu, uruchamia testy i publikuje paczki z `artifacts/package/release` w nuget.org. Job kończy się błędem, jeśli którejkolwiek paczki nie udało się opublikować. Workflow *Release notes* tworzy GitHub Release na podstawie zmergowanych pull requestów.
 

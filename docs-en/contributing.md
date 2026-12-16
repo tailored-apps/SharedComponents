@@ -29,8 +29,8 @@ export PATH="$PATH:/opt/homebrew/opt/dotnet/bin"
 dotnet restore
 
 # Documentation
-pip install mkdocs-material
-mkdocs serve  # http://127.0.0.1:8000
+pip install zensical==0.1.6
+zensical serve -f mkdocs-en.yml  # http://localhost:8000
 ```
 
 ### Solution and build output
@@ -75,6 +75,8 @@ Each `docs/Libraries/<LibraryName>/index.md` page must contain:
 ### Navigation update
 
 After adding a library page, update the `nav:` section in `mkdocs.yml` and the library table on `docs/index.md`.
+
+Write diagrams as `mermaid` code blocks, the same diagram in both languages. The build does not check Mermaid syntax, so look at the page with `zensical serve`. Clicking a diagram opens it in the whole window, with zooming and dragging (`overrides/javascripts/diagrams.js`); a page needs nothing for that.
 
 ### Both languages and the package README
 
@@ -161,7 +163,7 @@ You are using the TailoredApps.Shared.XXXXX library in a .NET project.
 - [ ] Documentation page in `docs/Libraries/`
 - [ ] `mkdocs.yml` nav updated
 - [ ] Table on `docs/index.md` updated
-- [ ] `mkdocs build --strict` passes without errors
+- [ ] `zensical build --strict -f mkdocs.yml` and `zensical build --strict -f mkdocs-en.yml` pass without errors
 - [ ] `dotnet build TailoredApps.Shared.slnx -c Release -p:ValidatePublicApi=true` passes (no change incompatible with 2.0.0)
 
 ---
@@ -193,6 +195,14 @@ dotnet build TailoredApps.Shared.slnx -c Release -p:ValidatePublicApi=true
 ---
 
 ## Releasing (maintainers)
+
+```mermaid
+flowchart LR
+    branch["master, release/*"] --> tag["tag vX.Y.Z"]
+    tag --> notes["Release notes:<br/>GitHub Release"]
+    notes --> publish["Create Release:<br/>build, tests, publish"]
+    publish --> nuget[("nuget.org")]
+```
 
 Pushing a tag `vX.Y.Z` (or a pre-release such as `v2.0.0-preview.1`) runs the *Create Release* workflow (`.github/workflows/release.yml`): it builds every library with the version taken from the tag, runs the tests, and publishes the packages from `artifacts/package/release` to nuget.org. The job fails if any package could not be published. *Release notes* creates the GitHub Release from the merged pull requests.
 

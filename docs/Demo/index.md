@@ -41,6 +41,18 @@ dotnet test tests/TailoredApps.Shared.IntegrationTests/TailoredApps.Shared.Integ
 
 ## Projekty
 
+```mermaid
+flowchart LR
+    apphost["AppHost<br/>.NET Aspire"] -. "uruchamia" .-> webapi
+    client["Client<br/>Blazor WebAssembly"] -- "HTTP /api" --> webapi["WebApi<br/>host HTTP"]
+    webapi --> services["Services<br/>logika"]
+    webapi --> model["DataModel<br/>kontrakt"]
+    services --> model
+    client --> model
+    services --> db[("SQLite<br/>w pamięci")]
+    webapi -. "podstawione" .-> gateways["bramki płatności"]
+```
+
 | Projekt | Co zawiera | Od czego zależy |
 |---|---|---|
 | `TailoredApps.Shared.Demo.DataModel` | Kontrakt. Dla każdej funkcji (`Catalog`, `Orders`): `Messages/Commands`, `Messages/Queries`, `Messages/Notifications`, `Responses/…`, `Model` | kontrakty mediatora, `Mediator.PagedRequest`, `Mediator.Caching`, `Payments` — bez EF Core i bez handlerów |
@@ -148,6 +160,20 @@ spanami, strukturalny log `LoggingBehavior` mediatora oraz metryki — w tym wł
 ---
 
 ## Przejście przez sklep
+
+Przejście prowadzi zamówienie przez te statusy:
+
+```mermaid
+stateDiagram-v2
+    [*] --> New: POST /api/orders
+    New --> AwaitingPayment: checkout
+    AwaitingPayment --> Paid: płatność zakończona
+    AwaitingPayment --> PaymentRejected: płatność odrzucona
+    PaymentRejected --> AwaitingPayment: ponowny checkout
+    New --> Cancelled: anulowanie
+    AwaitingPayment --> Cancelled: anulowanie
+    PaymentRejected --> Cancelled: anulowanie
+```
 
 Wszystkie polecenia działają w Git Bash i w powłoce Linuksa lub macOS (`openssl` liczy podpis powiadomienia).
 

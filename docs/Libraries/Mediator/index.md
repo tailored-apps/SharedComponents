@@ -11,6 +11,21 @@ Biblioteka dostarcza gotowy zestaw **pipeline behaviors** dla mediatora, które 
 
 Behaviory działają w kolejności: **Logging → Validation → Caching → Fallback → Retry → Handler**.
 
+```mermaid
+flowchart TB
+    send(["ISender.Send(request)"]) --> logging[Logging] --> validation[Validation]
+    validation -- "błędy" --> ve(["ValidationException"])
+    validation --> caching[Caching]
+    caching -- "jest w cache" --> response(["odpowiedź"])
+    caching -- "brak w cache albo brak ICachePolicy" --> fallback[Fallback]
+    fallback --> retry["Retry + circuit breaker"]
+    retry --> handler[["Handler"]]
+    handler -- "wynik" --> response
+    handler -. "wyjątek" .-> retry
+    retry -. "próby wyczerpane" .-> fallback
+    fallback -. "IFallbackHandler" .-> response
+```
+
 Biblioteka wspiera mechanizm auto-discovery (przez Scrutor) — cache policies, fallback handlers i retry konfiguracje są skanowane i rejestrowane automatycznie ze wskazanego assembly.
 
 ---
@@ -135,6 +150,22 @@ public class GetProductQueryRetry : IRetryableRequest<GetProductQuery, ProductDt
     public bool RetryWithExponentialBackoff => true;      // domyślnie false
     public int ExceptionsAllowedBeforeCircuitTrip => 5;   // domyślnie 1
 }
+```
+
+Bezpiecznik (circuit breaker) jest wspólny dla typu requestu i liczy requesty, które zawiodły **po wyczerpaniu prób**, jeden po drugim:
+
+```mermaid
+stateDiagram-v2
+    state "Zamknięty" as Closed
+    state "Otwarty" as Open
+    state "Próba" as Trial
+    [*] --> Closed
+    Closed --> Closed: sukces zeruje licznik
+    Closed --> Open: ExceptionsAllowedBeforeCircuitTrip porażek z rzędu
+    Open --> Open: request kończy się CircuitBreakerOpenException
+    Open --> Trial: po 5 s, jeden request
+    Trial --> Closed: sukces
+    Trial --> Open: porażka, kolejne 5 s
 ```
 
 ### Trimming i NativeAOT

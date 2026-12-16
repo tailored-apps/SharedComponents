@@ -27,7 +27,11 @@ runtime has to be installed as well for the `net10.0` test runs.
   Write MSBuild properties as `-p:Name=value`: Git Bash on Windows rewrites `/p:` into a path and the command fails with `MSB1008`.
 
 ## Docs
-- `python -m mkdocs build --strict -f mkdocs.yml` and `python -m mkdocs build --strict -f mkdocs-en.yml` - both must pass (CI pins `mkdocs-material==9.7.7`).
+- The site is built with **Zensical** (`pip install zensical==0.1.6`, the version CI pins), which reads `mkdocs.yml` and `mkdocs-en.yml` as they are - there is no `zensical.toml`.
+- `zensical build --strict --clean -f mkdocs.yml`, then `zensical build --strict --clean -f mkdocs-en.yml` - both must pass. Output: `site/` and `site/en/`.
+- Diagrams are ```` ```mermaid ```` blocks, with the same diagram in both languages; prefer one that fits on a screen, and look at it in a browser (`zensical serve -f mkdocs.yml`): the build does not check Mermaid syntax.
+- `overrides/` is the `custom_dir` of both sites: `javascripts/diagrams.js` and `stylesheets/diagrams.css` are the full-window viewer for the diagrams (zoom, drag). Zensical draws
+  a diagram into a *closed* shadow root, so the viewer moves the diagram's element instead of reading its SVG; after raising the Zensical version check in a browser that it still opens.
 
 ## Public API compatibility
 - `dotnet build TailoredApps.Shared.slnx -c Release -p:ValidatePublicApi=true` compares the public API of every library with the same
@@ -179,7 +183,7 @@ documentation in the **same PR** — a PR without it is incomplete and will be r
   table → **🤖 AI Agent Prompt** section.
 - Register the page in the `nav` of **both** `mkdocs.yml` and `mkdocs-en.yml`.
 - Add a row to the library table in **both** `docs/index.md` and `docs-en/index.md`.
-- `mkdocs build --strict` must pass for both configs (no orphan pages, no broken links). Never leave a
+- `zensical build --strict` must pass for both configs (no orphan pages, no broken links). Never leave a
   stray page outside the nav.
 
 ## AI-setup spec — always include
@@ -207,8 +211,8 @@ When in doubt, mirror an existing page such as `docs/Libraries/EntityFramework/U
 ## Enforcement
 - **CI (blocking):** the *Docs guard* workflow (`.github/workflows/docs-guard.yml`) fails a PR when
   `src/**` changed without matching `docs/**` + `docs-en/**` updates (escape hatch: add the `skip-docs`
-  label), and runs `mkdocs build --strict` for both sites. Add both checks to branch protection so they
-  block merge.
+  label), and runs `zensical build --strict` for both sites (the check is still named *mkdocs build --strict*: branch protection
+  requires it by that name). Both checks block merge.
 - **Local (pre-push):** enable the shared hook once per clone — `git config core.hooksPath .githooks`.
   It blocks a push that changes `src/**` without docs. Bypass a single push with `SKIP_DOCS_CHECK=1 git push`.
 - **Changelog:** GitHub Releases are generated from merged PRs on every `v*` tag; note categories live in
