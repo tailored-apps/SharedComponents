@@ -1,3 +1,5 @@
+# Built with Zensical, which reads this file as it is: zensical build --strict -f mkdocs.yml
+
 # Project information
 site_name: "Tailored Apps. .NET Shared Components"
 site_description: "Reusable components for webapps"
@@ -14,8 +16,12 @@ edit_uri: "https://github.com/tailored-apps/SharedComponents/edit/master/docs"
 
 # Configuration
 docs_dir: "docs"
+
+# Served from custom_dir (overrides/)
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/diagrams.css
+extra_javascript:
+  - javascripts/diagrams.js
 
 # Navigation
 nav:
@@ -58,17 +64,22 @@ nav:
   - Aplikacja demo:
       - Sklep: Demo/index.md
       - OpenAPI: Demo/OpenApi.md
-  - Aktualizacja do 3.0 (test): Migration/v3.md
-  - Aktualizacja do 2.0: Migration/v2.md
-  - Platformy docelowe: Platform/index.md
-  - Zależności: Dependencies/index.md
-  - Bezpieczeństwo: Security/index.md
-  - Contributing: contributing.md
-  - Changelog: Libraries/Readme.md
+  - Aktualizacja:
+      - Do 3.0 (test): Migration/v3.md
+      - Do 2.0: Migration/v2.md
+  - O projekcie:
+      - Platformy docelowe: Platform/index.md
+      - Zależności: Dependencies/index.md
+      - Bezpieczeństwo: Security/index.md
+      - Contributing: contributing.md
+      - Changelog: Libraries/Readme.md
 
-# Configuration
+# Theme: the new ("modern") layout of Zensical; "classic" brings back the look of Material for MkDocs
 theme:
   name: material
+  variant: modern
+  # Shared by both sites: the full-window viewer for the diagrams
+  custom_dir: overrides
   language: pl
   features:
     - announce.dismiss
@@ -76,52 +87,38 @@ theme:
     - content.action.view
     - content.code.annotate
     - content.code.copy
-    # - content.tabs.link
     - content.tooltips
-    # - header.autohide
-    # - navigation.expand
     - navigation.footer
     - navigation.indexes
-    # - navigation.instant
-    # - navigation.prune
+    - navigation.path
     - navigation.sections
     - navigation.tabs
-    # - navigation.tabs.sticky
     - navigation.top
     - navigation.tracking
     - search.highlight
-    - search.share
-    - search.suggest
     - toc.follow
-    # - toc.integrate
   palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
+    - media: "(prefers-color-scheme)"
       toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
+        icon: lucide/sun-moon
+        name: Przełącz na jasny motyw
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
-  font:
-    text: Roboto
-    code: Roboto Mono
-  favicon: assets/favicon.png
+        icon: lucide/sun
+        name: Przełącz na ciemny motyw
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/moon
+        name: Użyj ustawienia systemu
   icon:
-    logo: logo
+    logo: lucide/blocks
 
 # Plugins
 plugins:
   - search:
       separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
-
-# Hooks
-#hooks:
-#  - material/.overrides/hooks/translations.py
 
 # Customization
 extra:
@@ -133,13 +130,6 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/tailored-apps/SharedComponents
-  alternate:
-    - name: Polski
-      link: /
-      lang: pl
-    - name: English
-      link: /en/
-      lang: en
   alternate:
     - name: Polski
       link: /
@@ -165,8 +155,8 @@ markdown_extensions:
   - pymdownx.caret
   - pymdownx.details
   - pymdownx.emoji:
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
   - pymdownx.highlight:
       anchor_linenums: true
       line_spans: __span
@@ -175,8 +165,8 @@ markdown_extensions:
   - pymdownx.keys
   - pymdownx.magiclink:
       repo_url_shorthand: true
-      user: squidfunk
-      repo: mkdocs-material
+      user: tailored-apps
+      repo: SharedComponents
   - pymdownx.mark
   - pymdownx.smartsymbols
   - pymdownx.superfences:

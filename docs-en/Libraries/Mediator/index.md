@@ -11,6 +11,21 @@ This library provides a ready-made set of **pipeline behaviors** for the mediato
 
 Behaviors execute in order: **Logging → Validation → Caching → Fallback → Retry → Handler**.
 
+```mermaid
+flowchart TB
+    send(["ISender.Send(request)"]) --> logging[Logging] --> validation[Validation]
+    validation -- "failures" --> ve(["ValidationException"])
+    validation --> caching[Caching]
+    caching -- "cached" --> response(["response"])
+    caching -- "not cached, or no ICachePolicy" --> fallback[Fallback]
+    fallback --> retry["Retry + circuit breaker"]
+    retry --> handler[["Handler"]]
+    handler -- "result" --> response
+    handler -. "exception" .-> retry
+    retry -. "retries used up" .-> fallback
+    fallback -. "IFallbackHandler" .-> response
+```
+
 The library supports auto-discovery (via Scrutor) — cache policies, fallback handlers, and retry configurations are automatically scanned and registered from the specified assembly.
 
 ---
@@ -135,6 +150,22 @@ public class GetProductQueryRetry : IRetryableRequest<GetProductQuery, ProductDt
     public bool RetryWithExponentialBackoff => true;      // default false
     public int ExceptionsAllowedBeforeCircuitTrip => 5;   // default 1
 }
+```
+
+The circuit breaker is shared by all requests of one type and counts the requests that failed **after their retries**, in a row:
+
+```mermaid
+stateDiagram-v2
+    state "Closed" as Closed
+    state "Open" as Open
+    state "Trial" as Trial
+    [*] --> Closed
+    Closed --> Closed: a success resets the count
+    Closed --> Open: ExceptionsAllowedBeforeCircuitTrip failures in a row
+    Open --> Open: a request ends with CircuitBreakerOpenException
+    Open --> Trial: after 5 s, one request
+    Trial --> Closed: success
+    Trial --> Open: failure, another 5 s
 ```
 
 ### Trimming and NativeAOT

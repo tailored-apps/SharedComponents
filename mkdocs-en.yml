@@ -1,3 +1,5 @@
+# Built with Zensical, which reads this file as it is: zensical build --strict -f mkdocs-en.yml
+
 # Project information
 site_name: "Tailored Apps. .NET Shared Components"
 site_description: "Reusable components for webapps"
@@ -15,8 +17,12 @@ edit_uri: "https://github.com/tailored-apps/SharedComponents/edit/master/docs-en
 # Directories
 docs_dir: "docs-en"
 site_dir: "site/en"
+
+# Served from custom_dir (overrides/)
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/diagrams.css
+extra_javascript:
+  - javascripts/diagrams.js
 
 # Navigation
 nav:
@@ -59,17 +65,22 @@ nav:
   - Demo application:
       - The shop: Demo/index.md
       - OpenAPI: Demo/OpenApi.md
-  - Upgrading to 3.0 (test): Migration/v3.md
-  - Upgrading to 2.0: Migration/v2.md
-  - Target frameworks: Platform/index.md
-  - Dependencies: Dependencies/index.md
-  - Security: Security/index.md
-  - Contributing: contributing.md
-  - Changelog: Libraries/Readme.md
+  - Upgrading:
+      - To 3.0 (test): Migration/v3.md
+      - To 2.0: Migration/v2.md
+  - Project:
+      - Target frameworks: Platform/index.md
+      - Dependencies: Dependencies/index.md
+      - Security: Security/index.md
+      - Contributing: contributing.md
+      - Changelog: Libraries/Readme.md
 
-# Configuration
+# Theme: the new ("modern") layout of Zensical; "classic" brings back the look of Material for MkDocs
 theme:
   name: material
+  variant: modern
+  # Shared by both sites: the full-window viewer for the diagrams
+  custom_dir: overrides
   language: en
   features:
     - announce.dismiss
@@ -80,33 +91,30 @@ theme:
     - content.tooltips
     - navigation.footer
     - navigation.indexes
+    - navigation.path
     - navigation.sections
     - navigation.tabs
     - navigation.top
     - navigation.tracking
     - search.highlight
-    - search.share
-    - search.suggest
     - toc.follow
   palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
+    - media: "(prefers-color-scheme)"
       toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-4
+        icon: lucide/sun-moon
         name: Switch to light mode
-  font:
-    text: Roboto
-    code: Roboto Mono
-  favicon: assets/favicon.png
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/sun
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/moon
+        name: Use the system setting
   icon:
-    logo: logo
+    logo: lucide/blocks
 
 # Plugins
 plugins:
@@ -147,8 +155,8 @@ markdown_extensions:
   - pymdownx.caret
   - pymdownx.details
   - pymdownx.emoji:
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
   - pymdownx.highlight:
       anchor_linenums: true
       line_spans: __span
@@ -157,8 +165,8 @@ markdown_extensions:
   - pymdownx.keys
   - pymdownx.magiclink:
       repo_url_shorthand: true
-      user: squidfunk
-      repo: mkdocs-material
+      user: tailored-apps
+      repo: SharedComponents
   - pymdownx.mark
   - pymdownx.smartsymbols
   - pymdownx.superfences:

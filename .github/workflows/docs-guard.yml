@@ -34,6 +34,7 @@ jobs:
           echo "OK: documentation updated, or no library code changed."
 
   strict-build:
+    # The docs are built with Zensical; the name stays, because branch protection requires this check by name.
     name: mkdocs build --strict
     runs-on: ubuntu-latest
     steps:
@@ -45,11 +46,11 @@ jobs:
         with:
           python-version: 3.x
 
-      - name: Install MkDocs Material
-        run: pip install "mkdocs-material==9.7.7"
+      - name: Install Zensical
+        run: pip install "zensical==0.1.6"
 
       - name: Build Polish site (strict)
-        run: mkdocs build --config-file mkdocs.yml --strict --site-dir /tmp/site-pl
+        run: zensical build --strict --clean --config-file mkdocs.yml
 
       - name: Build English site (strict)
-        run: mkdocs build --config-file mkdocs-en.yml --strict --site-dir /tmp/site-en
+        run: zensical build --strict --clean --config-file mkdocs-en.yml

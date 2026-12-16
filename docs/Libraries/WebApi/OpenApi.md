@@ -11,6 +11,19 @@ Jeden kontrakt dla API, jego dokumentacji i klientów. Build zapisuje dokument O
 walidatorów **FluentValidation** w schematach. Ten sam plik pokazują **Scalar** i **Swagger UI** i ten sam plik czyta generator
 klienta, więc frontend dostaje typy i walidację formularzy z backendu.
 
+```mermaid
+flowchart LR
+    code["endpointy i komunikaty"] --> build["dotnet build"]
+    rules["walidatory FluentValidation"] --> build
+    build --> file[("openapi/openapi.json")]
+    file --> app["działająca aplikacja (Development)"]
+    app --> scalar[Scalar]
+    app --> swagger[Swagger UI]
+    file --> gen["generator klienta"]
+    gen --> front["typy i walidacja formularzy"]
+    file --> ci["CI: czy dokument jest aktualny"]
+```
+
 - **Zapisywany przez build, nie w trakcie działania.** `openapi/openapi.json` to jedyne źródło. Działająca aplikacja serwuje
   ten plik i niczego nie generuje.
 - **Nie zostanie opublikowany przez pomyłkę.** Plik leży poza `wwwroot` i jest wyłączony z wyniku publikacji. (Web SDK publikuje

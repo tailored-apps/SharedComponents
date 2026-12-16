@@ -152,7 +152,7 @@ The libraries are named as they were on the day of the review: `MediatR` and `Me
 
 ```bash
 dotnet test TailoredApps.Shared.slnx
-python -m mkdocs build --strict --config-file mkdocs.yml
-python -m mkdocs build --strict --config-file mkdocs-en.yml
+zensical build --strict -f mkdocs.yml
+zensical build --strict -f mkdocs-en.yml
 dotnet list TailoredApps.Shared.slnx package --vulnerable --include-transitive
 ```

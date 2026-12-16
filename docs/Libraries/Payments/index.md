@@ -112,7 +112,50 @@ pustą walutę (`ArgumentException`) oraz kwotę mniejszą lub równą zero (`Ar
 
 **Zmiana niekompatybilna (2.0):** kod tworzący `PaymentRequest` bez którejś z tych trzech składowych przestaje się kompilować.
 
+```mermaid
+sequenceDiagram
+    participant App as Aplikacja
+    participant Service as IPaymentService
+    participant Provider as IPaymentProvider
+    participant Gateway as Bramka
+    App->>Service: RegisterPayment(request)
+    Service->>Provider: RequestPayment (wybór po kluczu)
+    Provider->>Gateway: HTTP
+    alt bramka przyjęła płatność
+        Gateway-->>Provider: identyfikator, adres strony płatności
+        Provider-->>App: PaymentResponse (RedirectUrl, PaymentUniqueId)
+    else bramka odmówiła
+        Gateway-->>Provider: 4xx
+        Provider-->>App: PaymentStatus = Rejected
+    else awaria (5xx, 408, 429, brak odpowiedzi)
+        Provider--xApp: PaymentGatewayException
+    end
+```
+
 ### Obsługa webhooków
+
+```mermaid
+sequenceDiagram
+    participant Gateway as Bramka
+    participant App as Aplikacja
+    participant Service as IPaymentService
+    participant Provider as IWebhookPaymentProvider
+    Gateway->>App: powiadomienie HTTP
+    App->>Service: HandleWebhookAsync(key, request)
+    Service->>Provider: HandleWebhookAsync(request)
+    Provider->>Provider: weryfikacja podpisu (brak sekretu = odrzucenie)
+    alt zły podpis, nieznany provider
+        Provider-->>App: PaymentWebhookRejected
+        App-->>Gateway: 4xx
+    else nic do zrobienia
+        Provider-->>App: PaymentWebhookIgnored
+        App-->>Gateway: 2xx
+    else płatność zakończona lub odrzucona
+        Provider-->>App: PaymentWebhookProcessed (Payment)
+        App->>App: zmiana statusu zamówienia
+        App-->>Gateway: 2xx
+    end
+```
 
 ```csharp
 [ApiController]

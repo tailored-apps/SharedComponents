@@ -136,6 +136,35 @@ public class OrderService
 }
 ```
 
+### Transaction and hooks — the order
+
+```mermaid
+sequenceDiagram
+    participant Code as Your code
+    participant UoW as IUnitOfWork
+    participant Hooks as Hooks
+    participant Db as Database
+    Code->>UoW: SaveChanges()
+    UoW->>Db: BEGIN (first save only)
+    UoW->>Hooks: IPreSaveChangesHook
+    Note right of Hooks: auditing collects the changes
+    UoW->>Db: INSERT / UPDATE / DELETE
+    UoW->>Hooks: IPostSaveChangesHook
+    alt CommitTransaction()
+        Code->>UoW: CommitTransaction()
+        UoW->>UoW: SaveChanges() once more
+        UoW->>Db: COMMIT
+        UoW->>Hooks: ITransactionCommitHook
+        Note right of Hooks: auditing calls IEntityChangesAuditor
+    else RollbackTransaction()
+        Code->>UoW: RollbackTransaction()
+        UoW->>Db: ROLLBACK
+        UoW->>UoW: detaches the tracked entities
+        UoW->>Hooks: ITransactionRollbackHook
+        Note right of Hooks: auditing drops the collected changes
+    end
+```
+
 ### Hook — example of logging after a save
 
 A hook implements one of the four hook interfaces - `IPreSaveChangesHook`, `IPostSaveChangesHook`, `ITransactionCommitHook`, `ITransactionRollbackHook` - which all derive from `IHook` and have a single method, `Execute()`, without parameters. Register it with the matching `With...Hook<T>()` method on the builder returned by `AddUnitOfWork`.

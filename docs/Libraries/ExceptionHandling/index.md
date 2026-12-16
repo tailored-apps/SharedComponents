@@ -14,6 +14,20 @@ Dostarcza dwa mechanizmy:
 - **Middleware** (`ConfigureExceptionHandler`) — globalny handler przechwytujący nieobsłużone wyjątki dla całej aplikacji
 - **Action Filter** (`HandleExceptionAttribute` + `AddExceptionHandlingFilterAttribute`) — zwraca tę samą strukturę dla nieprawidłowego `ModelState` na poziomie kontrolera/akcji
 
+```mermaid
+flowchart TB
+    request([żądanie]) --> model{"ModelState poprawny?"}
+    model -- "nie" --> bad["filtr HandleException"]
+    model -- "tak" --> action[["akcja kontrolera"]]
+    action -- "wynik" --> success([odpowiedź])
+    action -- "wyjątek" --> middleware["ConfigureExceptionHandler()"]
+    middleware --> provider["IExceptionHandlingProvider"]
+    bad --> provider
+    provider --> body(["ExceptionHandlingResultModel<br/>errorCode, message, errors"])
+    provider -. "4xx" .-> debug["log: Debug"]
+    provider -. "5xx" .-> errlog["log: Error"]
+```
+
 Wbudowany `DefaultExceptionHandlingProvider` mapuje `ValidationException` (FluentValidation) na **400** z błędami per pole, a każdy inny wyjątek na **500** z ogólnym komunikatem. Możesz zaimplementować własny `IExceptionHandlingProvider`, który mapuje wyjątki domenowe na inne kody HTTP.
 
 ---

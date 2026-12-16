@@ -1,0 +1,129 @@
+/* Full-window viewer for the Mermaid diagrams, see javascripts/diagrams.js */
+
+.diagram {
+  position: relative;
+  margin: 1em 0;
+}
+
+.diagram > .mermaid {
+  margin: 0;
+  cursor: zoom-in;
+}
+
+.diagram-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+}
+
+.diagram-button:hover,
+.diagram-button:focus-visible {
+  color: var(--md-default-fg-color);
+  background-color: var(--md-default-fg-color--lightest);
+}
+
+.diagram-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.diagram__open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--md-code-bg-color);
+}
+
+.diagram-viewer {
+  width: 100%; /* not 100vw: the theme reserves room for the scrollbar */
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--md-default-fg-color);
+  background: none;
+}
+
+html:has(.diagram-viewer[open]) {
+  overflow: hidden;
+}
+
+.diagram-viewer__panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--md-default-bg-color);
+}
+
+.diagram-viewer__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.diagram-viewer__stage--grabbing {
+  cursor: grabbing;
+}
+
+.diagram-viewer__stage > .mermaid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  transform-origin: 0 0;
+}
+
+.diagram-viewer__toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 12px;
+  background-color: var(--md-default-bg-color);
+}
+
+.diagram-viewer__level {
+  min-width: 48px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.diagram-viewer__hint {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--md-default-fg-color--light);
+  background-color: var(--md-default-bg-color);
+  pointer-events: none;
+}
+
+@media print {
+  .diagram__open {
+    display: none;
+  }
+}

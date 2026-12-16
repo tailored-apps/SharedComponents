@@ -14,6 +14,20 @@ It provides two mechanisms:
 - **Middleware** (`ConfigureExceptionHandler`) - a global handler that intercepts unhandled exceptions for the whole application
 - **Action filter** (`HandleExceptionAttribute` + `AddExceptionHandlingFilterAttribute`) - returns the same structure for invalid `ModelState` at controller/action level
 
+```mermaid
+flowchart TB
+    request([request]) --> model{"ModelState valid?"}
+    model -- "no" --> bad["HandleException filter"]
+    model -- "yes" --> action[["controller action"]]
+    action -- "result" --> success([response])
+    action -- "exception" --> middleware["ConfigureExceptionHandler()"]
+    middleware --> provider["IExceptionHandlingProvider"]
+    bad --> provider
+    provider --> body(["ExceptionHandlingResultModel<br/>errorCode, message, errors"])
+    provider -. "4xx" .-> debug["log: Debug"]
+    provider -. "5xx" .-> errlog["log: Error"]
+```
+
 The shipped `DefaultExceptionHandlingProvider` maps FluentValidation `ValidationException` to **400** with per-field errors and every other exception to **500** with a generic message. You can implement your own `IExceptionHandlingProvider` to map domain exceptions to other HTTP codes.
 
 ---

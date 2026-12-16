@@ -106,4 +106,4 @@ Zasady:
 - [ ] Zawiera sekcję 🤖 AI Agent Prompt
 - [ ] `mkdocs.yml` nav zaktualizowany
 - [ ] `docs/index.md` tabela zaktualizowana
-- [ ] `mkdocs build --strict` przechodzi bez błędów
+- [ ] `zensical build --strict -f mkdocs.yml` i `zensical build --strict -f mkdocs-en.yml` przechodzą bez błędów

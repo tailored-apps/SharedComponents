@@ -136,6 +136,35 @@ public class OrderService
 }
 ```
 
+### Transakcja i hooki — kolejność
+
+```mermaid
+sequenceDiagram
+    participant Code as Twój kod
+    participant UoW as IUnitOfWork
+    participant Hooks as Hooki
+    participant Db as Baza danych
+    Code->>UoW: SaveChanges()
+    UoW->>Db: BEGIN (tylko pierwszy zapis)
+    UoW->>Hooks: IPreSaveChangesHook
+    Note right of Hooks: audyt zbiera zmiany
+    UoW->>Db: INSERT / UPDATE / DELETE
+    UoW->>Hooks: IPostSaveChangesHook
+    alt CommitTransaction()
+        Code->>UoW: CommitTransaction()
+        UoW->>UoW: SaveChanges() jeszcze raz
+        UoW->>Db: COMMIT
+        UoW->>Hooks: ITransactionCommitHook
+        Note right of Hooks: audyt wywołuje IEntityChangesAuditor
+    else RollbackTransaction()
+        Code->>UoW: RollbackTransaction()
+        UoW->>Db: ROLLBACK
+        UoW->>UoW: odłącza śledzone encje
+        UoW->>Hooks: ITransactionRollbackHook
+        Note right of Hooks: audyt odrzuca zebrane zmiany
+    end
+```
+
 ### Hook — przykład logowania po zapisie
 
 Hook implementuje jeden z czterech interfejsów hooków — `IPreSaveChangesHook`, `IPostSaveChangesHook`, `ITransactionCommitHook`, `ITransactionRollbackHook` — które wszystkie dziedziczą po `IHook` i mają jedną metodę `Execute()` bez parametrów. Rejestrujesz go odpowiednią metodą `With...Hook<T>()` na builderze zwracanym przez `AddUnitOfWork`.

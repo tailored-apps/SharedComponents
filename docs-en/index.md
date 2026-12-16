@@ -39,6 +39,48 @@ Welcome to the documentation of **TailoredApps Shared Components** — a set of 
 | [WebApi](Libraries/WebApi/index.md) | `TailoredApps.Shared.WebApi` | Production Web API defaults: OpenTelemetry (metrics/tracing/logs via OTLP), health checks, HTTP resilience |
 | [WebApi.OpenApi](Libraries/WebApi/OpenApi.md) | `TailoredApps.Shared.WebApi.OpenApi` | OpenAPI document written by the build, with the FluentValidation rules; Scalar and Swagger UI in Development |
 
+### How the libraries fit together
+
+An arrow is a package dependency: installing the package at its start brings in the one it points to. The other libraries stand on their own.
+
+```mermaid
+flowchart TB
+    subgraph api["Web API"]
+        direction LR
+        webapi[WebApi]
+        openapi[WebApi.OpenApi]
+        ehm[ExceptionHandling.MinimalApi] --> eh[ExceptionHandling]
+    end
+    subgraph med["Mediator"]
+        direction LR
+        ml[Mediator.ML] --> mediator[Mediator] --> caching[Mediator.Caching]
+        mmail[Mediator.Email]
+        paged[Mediator.PagedRequest]
+    end
+    subgraph data["Data"]
+        direction LR
+        uowm[UnitOfWork.MinimalApi] --> ef[EntityFramework]
+        uoww[UnitOfWork.WebApiCore] --> ef
+        ef --> querying[Querying]
+    end
+    subgraph mail["Email"]
+        direction LR
+        office[Email.Office365] --> email[Email] --> models[Email.Models]
+    end
+    subgraph pay["Payments"]
+        direction LR
+        providers["9 x Payments.Provider.*"] --> payments[Payments]
+    end
+    dt[DateTime]
+    api ~~~ med
+    med ~~~ data
+    med ~~~ mail
+    data ~~~ pay
+    mail ~~~ dt
+    mmail --> email
+    paged --> querying
+```
+
 ---
 
 ## Demo application
