@@ -1,0 +1,4 @@
+<Project>
+	<!-- A project with several target frameworks writes the document once, from the first of them. -->
+	<Import Project="../build/TailoredApps.Shared.WebApi.OpenApi.props" />
+</Project>

@@ -1,0 +1,73 @@
+<Project>
+
+	<PropertyGroup>
+		<_TailoredOpenApiDirectory>$([MSBuild]::EnsureTrailingSlash($([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(OpenApiDocumentsDirectory)'))))</_TailoredOpenApiDirectory>
+		<_TailoredOpenApiDocument>$(_TailoredOpenApiDirectory)openapi.json</_TailoredOpenApiDocument>
+		<_TailoredOpenApiWebRoot>$([MSBuild]::EnsureTrailingSlash($([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', 'wwwroot'))))</_TailoredOpenApiWebRoot>
+	</PropertyGroup>
+
+	<!--
+		The Web SDK publishes every *.json file of the project, wherever it is. The document stays visible in the
+		IDE and out of the build and publish output, unless OpenApiPublishDocuments asks for it.
+	-->
+	<ItemGroup Condition="'$(EnableDefaultItems)' != 'false'">
+		<Content Remove="$(_TailoredOpenApiDocument)" />
+		<None Remove="$(_TailoredOpenApiDocument)" />
+	</ItemGroup>
+	<ItemGroup Condition="Exists('$(_TailoredOpenApiDocument)')">
+		<None Include="$(_TailoredOpenApiDocument)" Condition="'$(OpenApiPublishDocuments)' != 'true'" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+		<Content Include="$(_TailoredOpenApiDocument)" Condition="'$(OpenApiPublishDocuments)' == 'true'" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<Target Name="_CheckTailoredOpenApiDirectory" BeforeTargets="BeforeBuild;GenerateOpenApiDocuments">
+		<Error Condition="$(_TailoredOpenApiDirectory.StartsWith('$(_TailoredOpenApiWebRoot)', System.StringComparison.OrdinalIgnoreCase))"
+			Code="TAOA001"
+			Text="OpenApiDocumentsDirectory is inside wwwroot, so the OpenAPI document would be published and served in every environment. Use a directory outside wwwroot." />
+	</Target>
+
+	<!--
+		Replaces the target of the same name in Microsoft.Extensions.ApiDescription.Server; its tool does the work.
+		Three things are different:
+
+		- The application is started in OpenApiGenerationEnvironment on .NET 10 as well. The 10.x tool has no option
+		  for it, and an application whose secrets are only in the Development configuration would not start.
+		- The referenced projects are inputs. The original looks at the application's own assembly, which is not
+		  compiled again when only the body of a validator in another project changes: the document went stale.
+		- The document itself is an output, so a deleted one is written again.
+
+		The directory of the original is taken from an item it defines: a package cannot ask for the path of another.
+	-->
+	<Target Name="GenerateOpenApiDocuments"
+			DependsOnTargets="ResolveReferences"
+			Inputs="$(TargetPath);@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'));@(_TailoredOpenApiConfiguration);$(MSBuildProjectFullPath)"
+			Outputs="$(_OpenApiDocumentsCache);$(_TailoredOpenApiDocument)">
+
+		<PropertyGroup>
+			<_TailoredOpenApiToolDirectory>@(ProjectCapability->WithMetadataValue('Identity', 'OpenApiGenerateDocuments')->'%(DefiningProjectDirectory)')</_TailoredOpenApiToolDirectory>
+			<_TailoredOpenApiTool>$(_TailoredOpenApiToolDirectory)../tools/dotnet-getdocument.dll</_TailoredOpenApiTool>
+		</PropertyGroup>
+		<Error Condition="!Exists('$(_TailoredOpenApiTool)')"
+			Code="TAOA002"
+			Text="The OpenAPI document cannot be written: the tool of Microsoft.Extensions.ApiDescription.Server was not found ('$(_TailoredOpenApiTool)'). Is OpenApiGenerateDocuments set to false?" />
+
+		<PropertyGroup>
+			<_TailoredOpenApiCommand>dotnet "$(_TailoredOpenApiTool)" --assembly "$(TargetPath)" --file-list "$(_OpenApiDocumentsCache)" --framework "$(TargetFrameworkMoniker)"</_TailoredOpenApiCommand>
+			<_TailoredOpenApiCommand>$(_TailoredOpenApiCommand) --output "$(_TailoredOpenApiDirectory.TrimEnd('\').TrimEnd('/'))" --project "$(MSBuildProjectName)" --file-name openapi</_TailoredOpenApiCommand>
+			<_TailoredOpenApiCommand Condition="'$(ProjectAssetsFile)' != ''">$(_TailoredOpenApiCommand) --assets-file "$(ProjectAssetsFile)"</_TailoredOpenApiCommand>
+			<_TailoredOpenApiCommand Condition="'$(PlatformTarget)' != ''">$(_TailoredOpenApiCommand) --platform "$(PlatformTarget)"</_TailoredOpenApiCommand>
+			<_TailoredOpenApiCommand>$(_TailoredOpenApiCommand) $(OpenApiGenerateDocumentsOptions)</_TailoredOpenApiCommand>
+		</PropertyGroup>
+
+		<Message Importance="high" Text="$(MSBuildProjectName) -> $(_TailoredOpenApiDocument)" />
+		<Exec Command="$(_TailoredOpenApiCommand)"
+			LogStandardErrorAsError="true"
+			StandardOutputImportance="low"
+			EnvironmentVariables="ASPNETCORE_ENVIRONMENT=$(OpenApiGenerationEnvironment);DOTNET_ENVIRONMENT=$(OpenApiGenerationEnvironment)" />
+	</Target>
+
+	<!-- A title or a version in appsettings.json is part of the document. -->
+	<ItemGroup>
+		<_TailoredOpenApiConfiguration Include="$(MSBuildProjectDirectory)/appsettings*.json" />
+	</ItemGroup>
+
+</Project>

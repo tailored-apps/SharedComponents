@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<AssemblyName>TailoredApps.Shared.WebApi.OpenApi</AssemblyName>
+		<RootNamespace>TailoredApps.Shared.WebApi.OpenApi</RootNamespace>
+
+		<Product>Shared.WebApi.OpenApi</Product>
+		<Description>Shared.WebApi.OpenApi writes the OpenAPI document of an ASP.NET Core Web API to a file when the project is built, with the FluentValidation rules in its schemas, and shows that file in Scalar and Swagger UI in Development. The file is the only source: nothing is generated while the application runs, and it is never published unless asked for.</Description>
+		<Summary>A build-time OpenAPI document with FluentValidation rules, shown in Scalar and Swagger UI in Development.</Summary>
+		<Title>Shared.WebApi.OpenApi</Title>
+		<PackageId>TailoredApps.Shared.WebApi.OpenApi</PackageId>
+		<PackageTags>aspnetcore;webapi;openapi;swagger;scalar;fluentvalidation;validation;client-generation</PackageTags>
+
+		<!-- Not in the 2.0.0 baseline. Once it is published, replace this with PublicApiBaselineVersion. -->
+		<SkipPublicApiValidation>true</SkipPublicApiValidation>
+
+		<!-- The tool referenced below is for the applications; this project has no document to write. -->
+		<OpenApiGenerateDocuments>false</OpenApiGenerateDocuments>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="MicroElements.AspNetCore.OpenApi.FluentValidation" />
+		<PackageReference Include="Scalar.AspNetCore" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+		<!--
+			PrivateAssets="none": the application needs what these two bring to a build, not only their assemblies.
+			Microsoft.AspNetCore.OpenApi has the source generator that reads XML comments,
+			Microsoft.Extensions.ApiDescription.Server the tool that writes the document.
+		-->
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" PrivateAssets="none" />
+		<PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="none" />
+	</ItemGroup>
+
+	<!--
+		build/, not buildTransitive/: only the project that references the package gets them, not the test projects
+		that reference that project.
+	-->
+	<ItemGroup>
+		<None Include="build\**" Pack="true" PackagePath="build\" />
+		<None Include="buildMultiTargeting\**" Pack="true" PackagePath="buildMultiTargeting\" />
+	</ItemGroup>
+
+</Project>

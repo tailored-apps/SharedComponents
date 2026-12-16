@@ -1,5 +1,6 @@
 using TailoredApps.Demo.Services;
 using TailoredApps.Shared.WebApi;
+using TailoredApps.Shared.WebApi.OpenApi;
 
 namespace TailoredApps.Demo.WebApi;
 
@@ -27,6 +28,11 @@ public class Program
         // WebApi: bound from the "WebApiDefaults" configuration section.
         builder.AddTailoredWebApiDefaults();
 
+        // WebApi.OpenApi: the build writes openapi/openapi.json, with the rules of the validators in it. The second
+        // call is Microsoft's: made in this project, it adds the XML comments to the document.
+        builder.AddTailoredOpenApi();
+        builder.Services.AddOpenApi();
+
         var startup = new Startup(builder.Configuration, builder.Environment);
         startup.ConfigureServices(builder.Services);
 
@@ -34,6 +40,7 @@ public class Program
         startup.Configure(app);
 
         app.MapTailoredWebApiDefaults();   // /health and /alive
+        app.MapTailoredOpenApi();          // /scalar, /swagger and /openapi/v1.json, in Development only
         return app;
     }
 

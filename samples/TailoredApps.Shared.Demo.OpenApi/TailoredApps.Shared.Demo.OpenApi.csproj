@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<!--
+		A small API in one project that shows every feature of TailoredApps.Shared.WebApi.OpenApi: see README.md.
+		One target framework, like most services, so that "dotnet run" writes the document as well. (A project with
+		several writes it only when all of them are built.)
+	-->
+	<PropertyGroup>
+		<TargetFrameworks></TargetFrameworks>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>TailoredApps.Demo.OpenApi</RootNamespace>
+		<!-- The XML comments go into the document. -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\TailoredApps.Shared.ExceptionHandling.MinimalApi\TailoredApps.Shared.ExceptionHandling.MinimalApi.csproj" />
+		<ProjectReference Include="..\..\src\TailoredApps.Shared.WebApi.OpenApi\TailoredApps.Shared.WebApi.OpenApi.csproj" />
+	</ItemGroup>
+
+	<!--
+		Only because the library is a project reference here. With the NuGet package none of this is needed: it
+		brings its build files along.
+	-->
+	<Import Project="..\..\src\TailoredApps.Shared.WebApi.OpenApi\build\TailoredApps.Shared.WebApi.OpenApi.props" />
+	<PropertyGroup>
+		<ImportTailoredOpenApiTargets>true</ImportTailoredOpenApiTargets>
+	</PropertyGroup>
+
+</Project>

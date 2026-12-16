@@ -18,6 +18,18 @@
 			longer there and the page never loaded, while a plain request saw nothing wrong.
 		-->
 		<DisableBuildCompression>true</DisableBuildCompression>
+		<!-- The XML comments go into the OpenAPI document. Not every public type of a sample has one (CS1591). -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
+	</PropertyGroup>
+
+	<!--
+		What the WebApi.OpenApi package brings to a build. A project reference does not import it; an application
+		that uses the package needs neither this line nor the one in samples/Directory.Build.targets.
+	-->
+	<Import Project="..\..\src\TailoredApps.Shared.WebApi.OpenApi\build\TailoredApps.Shared.WebApi.OpenApi.props" />
+	<PropertyGroup>
+		<ImportTailoredOpenApiTargets>true</ImportTailoredOpenApiTargets>
 	</PropertyGroup>
 
 	<ItemGroup>

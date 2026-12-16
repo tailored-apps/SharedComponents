@@ -25,6 +25,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\samples\TailoredApps.Shared.Demo.OpenApi\TailoredApps.Shared.Demo.OpenApi.csproj" />
 		<ProjectReference Include="..\..\samples\TailoredApps.Shared.Demo.WebApi\TailoredApps.Shared.Demo.WebApi.csproj" />
 	</ItemGroup>
 

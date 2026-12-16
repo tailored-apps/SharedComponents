@@ -5,7 +5,7 @@
     (zob. [Aktualizacja do 3.0](../Migration/v3.md)). Nie jest paczką NuGet — nie trafia na nuget.org.
 
 W `samples/` jest mały sklep zbudowany tak, jak budujemy prawdziwy serwis: kontrakt, logika i host HTTP, a wokół nich klient
-w przeglądarce (Blazor WebAssembly) i host .NET Aspire. Razem używają **wszystkich 26 bibliotek naraz** razem z [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator)
+w przeglądarce (Blazor WebAssembly) i host .NET Aspire. Razem używają **wszystkich 27 bibliotek naraz** razem z [ForkForward.Mediator](https://www.nuget.org/packages/ForkForward.Mediator)
 i [ForkForward.Mapper](https://www.nuget.org/packages/ForkForward.Mapper). Ma katalog produktów, zamówienia, płatności przez dziewięć
 bramek, powiadomienia z bramek i mail z potwierdzeniem. Działa bez kont i bez sieci: bramki płatności są podstawione, poczta trafia na
 konsolę, a baza to SQLite w pamięci.
@@ -60,6 +60,7 @@ wycofuje; **provider wyjątków** nadaje kształt błędowi. Żadna warstwa nie 
 | Biblioteka | W przykładzie | Jak to zobaczyć |
 |---|---|---|
 | [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` i `MapTailoredWebApiDefaults()` w `Program.BuildApp` | `GET /health`, `GET /alive` |
+| [WebApi.OpenApi](../Libraries/WebApi/OpenApi.md) | `AddTailoredOpenApi()` i `MapTailoredOpenApi()` w `Program.BuildApp`; dokument to `openapi/openapi.json` w projekcie WebApi | `/scalar`, `/swagger`, `GET /openapi/v1.json`; wszystkie funkcje: [Przykład OpenAPI](OpenApi.md) |
 | [DateTime](../Libraries/DateTime/index.md) | `AddDateTimeProvider()`; numer zamówienia, `CreatedAt`, `PaidAt` | testy podmieniają `TimeProvider` i sprawdzają czasy co do ticka |
 | [ExceptionHandling](../Libraries/ExceptionHandling/index.md) | `ShopExceptionHandlingProvider`: `ShopException` odpowiada własnym statusem i komunikatem, reszta domyślnie | `GET /api/products/999` (404), duplikat produktu (409) |
 | [EntityFramework](../Libraries/EntityFramework/index.md), [UnitOfWork.WebApiCore](../Libraries/EntityFramework/UnitOfWork.WebApiCore.md) | `ShopDataContext` z jednym `IModelBuilder` na funkcję, repozytoria na `IUnitOfWork<IShopDataContext>`, filtr transakcji | `POST /api/orders` z nieistniejącym produktem: 400 i nic nie zostaje w bazie |

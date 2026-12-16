@@ -16,7 +16,8 @@ public static class DevelopmentTokens
     {
         // POST /api/dev/token?name=anna&role=CatalogAdmin
         app.MapPost("/api/dev/token", (IOptions<JwtOptions> options, string? name, string? role)
-            => Results.Ok(new { token = Create(options.Value, name ?? "developer", role is null ? [] : [role]) }));
+            => Results.Ok(new { token = Create(options.Value, name ?? "developer", role is null ? [] : [role]) }))
+            .ExcludeFromDescription();   // not part of the contract of the service
         return app;
     }
 
