@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -177,6 +178,36 @@ public sealed class WebApiOpenApiTests : IDisposable
     }
 
     [Fact]
+    public async Task When_Generated_Ids_Meet_Should_Stay_Different_And_Leave_Given_Names_Alone()
+    {
+        static string Ok() => "ok";
+        var forward = await GenerateAsync(map: app =>
+        {
+            app.MapGet("/api/foo/bar", Ok);
+            app.MapGet("/api/foo-bar", Ok);
+            app.MapGet("/api/taken", Ok);
+            app.MapGet("/other", Ok).WithName("getApiTaken");       // the name /api/taken would get
+            app.MapGet("/another", Ok).WithName("rename");          // the name of a controller action
+        });
+        var backward = await GenerateAsync(map: app =>
+        {
+            app.MapGet("/api/foo-bar", Ok);
+            app.MapGet("/api/foo/bar", Ok);
+        });
+
+        string? Id(JsonElement document, string path, string method = "get")
+            => document.GetProperty("paths").GetProperty(path).GetProperty(method).GetProperty("operationId").GetString();
+        Assert.Equal("getApiFooBar", Id(forward, "/api/foo-bar"));
+        Assert.Equal("getApiFooBar2", Id(forward, "/api/foo/bar"));
+        Assert.Equal("getApiFooBar2", Id(backward, "/api/foo/bar"));
+        Assert.Equal("getApiTaken", Id(forward, "/other"));
+        Assert.Equal("getApiTaken2", Id(forward, "/api/taken"));
+        Assert.Equal("rename", Id(forward, "/another"));
+        Assert.Equal("postFirstByIdName", Id(forward, "/first/{id}/name", "post"));
+        Assert.DoesNotContain("tailored-id", forward.GetRawText());
+    }
+
+    [Fact]
     public async Task When_Body_Repeats_A_Route_Value_Should_Leave_It_Out_Of_The_Request_Only()
     {
         var document = await GenerateAsync();
@@ -208,6 +239,44 @@ public sealed class WebApiOpenApiTests : IDisposable
         Assert.Equal("bearer", document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("scheme").GetString());
         Assert.True(paths.GetProperty("/people/{id}").GetProperty("put").TryGetProperty("security", out _));
         Assert.False(paths.GetProperty("/people").GetProperty("post").TryGetProperty("security", out _));
+    }
+
+    [Theory]
+    [InlineData("BearerToken", false, true, false, true)]
+    [InlineData("Cookies", false, false, false, true)]      // [Authorize] alone means the default scheme: cookies
+    [InlineData("Either", false, true, false, true)]        // a scheme that forwards to one of the two
+    [InlineData("Cookies", true, false, false, true)]       // the fallback policy, with the default scheme
+    [InlineData("BearerToken", true, true, false, true)]
+    public async Task When_There_Are_More_Schemes_Should_Mark_Only_What_Accepts_A_Token(
+        string defaultScheme, bool fallback, bool byDefault, bool cookieOnly, bool bearerOnly)
+    {
+        static string Ok() => "ok";
+        var document = await GenerateAsync(
+            services: services =>
+            {
+                services.AddAuthentication(defaultScheme).AddCookie("Cookies")
+                    .AddPolicyScheme("Either", null, options => options.ForwardDefaultSelector = _ => "BearerToken");
+                if (fallback)
+                    services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+                services.AddAuthorizationBuilder().AddPolicy("token", policy => policy.AddAuthenticationSchemes("BearerToken").RequireAuthenticatedUser());
+            },
+            map: app =>
+            {
+                app.MapGet("/default", Ok).RequireAuthorization();
+                app.MapGet("/silent", Ok);
+                app.MapGet("/cookie", Ok).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = "Cookies" });
+                app.MapGet("/both", Ok).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = "Cookies,BearerToken" });
+                app.MapGet("/policy", Ok).RequireAuthorization("token");
+                app.MapGet("/open", Ok).RequireAuthorization().AllowAnonymous();
+            });
+
+        bool Marked(string path) => document.GetProperty("paths").GetProperty(path).GetProperty("get").TryGetProperty("security", out _);
+        Assert.Equal(byDefault, Marked("/default"));
+        Assert.Equal(fallback && byDefault, Marked("/silent"));
+        Assert.Equal(cookieOnly, Marked("/cookie"));
+        Assert.Equal(bearerOnly, Marked("/both"));
+        Assert.Equal(bearerOnly, Marked("/policy"));
+        Assert.False(Marked("/open"));
     }
 
     [Fact]
@@ -266,7 +335,8 @@ public sealed class WebApiOpenApiTests : IDisposable
     }
 
     /// <summary>The document as the build would write it: here the application answers with it.</summary>
-    private static async Task<JsonElement> GenerateAsync(Action<WebApiOpenApiOptions>? configure = null)
+    private static async Task<JsonElement> GenerateAsync(
+        Action<WebApiOpenApiOptions>? configure = null, Action<IServiceCollection>? services = null, Action<WebApplication>? map = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -275,14 +345,16 @@ public sealed class WebApiOpenApiTests : IDisposable
         builder.Services.AddAuthentication().AddBearerToken();
         builder.Services.AddAuthorization();
         builder.Services.AddControllers().AddApplicationPart(typeof(WebApiOpenApiTests).Assembly);
+        services?.Invoke(builder.Services);
 
         await using var app = builder.Build();
-        app.MapOpenApi("/generated/{documentName}.json");
+        app.MapOpenApi("/generated/{documentName}.json").AllowAnonymous();
         app.MapControllers();
         app.MapPost("/people", (Person person) => Results.Ok()).WithName("addPerson");
         app.MapPut("/people/{id}", (int id, PersonDetails details) => details).RequireAuthorization();
         app.MapGet("/problem", () => new Problem(null, "text"));
         app.MapPut("/strict/{id}", (int id, StrictRequest request) => Results.Ok());
+        map?.Invoke(app);
         await app.StartAsync();
 
         using var document = JsonDocument.Parse(await app.GetTestClient().GetStringAsync("/generated/v1.json"));

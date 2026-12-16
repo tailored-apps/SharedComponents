@@ -16,35 +16,58 @@ namespace TailoredApps.Shared.WebApi.OpenApi.Transformers;
 /// </summary>
 internal sealed class OperationIdTransformer : IOpenApiOperationTransformer, IOpenApiDocumentTransformer
 {
+    // In the metadata of an operation, which is not written to the document: the id is ours, not the application's.
+    private const string FromAction = "tailored-id-from-action";
+
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(operation.OperationId) && context.Description.ActionDescriptor is ControllerActionDescriptor action)
+        {
             operation.OperationId = CamelCase(action.ActionName);
+            (operation.Metadata ??= new Dictionary<string, object>())[FromAction] = true;
+        }
 
         return Task.CompletedTask;
     }
 
     /// <summary>
-    /// The rest is named here, where all operations are known. The same action name in two controllers would be the
-    /// same id twice, which is not a valid document, so those are named by method and path as well.
+    /// The rest is named here, where all operations are known, because an id that is there twice makes the document
+    /// invalid. A name the application gave comes first, then the name of an action, then the method and the path.
+    /// Different paths can give the same name (<c>/foo-bar</c> and <c>/foo/bar</c>): the next one gets a number.
     /// </summary>
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         var operations = document.Paths
             .SelectMany(path => (path.Value.Operations ?? []).Select(operation => (Path: path.Key, Method: operation.Key.Method, Operation: operation.Value)))
             .ToList();
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var named = new HashSet<OpenApiOperation>(ReferenceEqualityComparer.Instance);
 
-        var repeated = operations
-            .Where(entry => !string.IsNullOrEmpty(entry.Operation.OperationId))
-            .GroupBy(entry => entry.Operation.OperationId!, StringComparer.Ordinal)
-            .Where(group => group.Count() > 1)
-            .Select(group => group.Key)
-            .ToHashSet(StringComparer.Ordinal);
-
-        foreach (var (path, method, operation) in operations)
+        foreach (var fromAction in new[] { false, true })
         {
-            if (string.IsNullOrEmpty(operation.OperationId) || repeated.Contains(operation.OperationId))
-                operation.OperationId = FromPath(method, path);
+            var unique = operations
+                .Select(entry => entry.Operation)
+                .Where(operation => !string.IsNullOrEmpty(operation.OperationId) && (operation.Metadata?.ContainsKey(FromAction) == true) == fromAction)
+                .GroupBy(operation => operation.OperationId!, StringComparer.Ordinal)
+                .Where(group => group.Count() == 1 && !taken.Contains(group.Key))
+                .ToList();
+            foreach (var group in unique)
+            {
+                taken.Add(group.Key);
+                named.Add(group.Single());
+            }
+        }
+
+        // Sorted, so that the numbers do not depend on the order in which the endpoints are mapped.
+        foreach (var (path, method, operation) in operations
+            .Where(entry => !named.Contains(entry.Operation))
+            .OrderBy(entry => entry.Path, StringComparer.Ordinal).ThenBy(entry => entry.Method, StringComparer.Ordinal))
+        {
+            var name = FromPath(method, path);
+            var id = name;
+            for (var number = 2; !taken.Add(id); number++)
+                id = $"{name}{number}";
+            operation.OperationId = id;
         }
 
         return Task.CompletedTask;

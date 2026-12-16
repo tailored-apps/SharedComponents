@@ -187,6 +187,9 @@ git diff --exit-code -- src/Shop.Api/openapi
 - Projekt z kilkoma frameworkami zapisuje dokument z pierwszego z nich i tylko wtedy, gdy budowane są wszystkie:
   `dotnet run -f net11.0` go nie aktualizuje.
 - Komentarze XML w minimal API pochodzą z publicznej metody obsługującej endpoint; lambda i metoda prywatna ich nie mają.
+- Przy kilku schematach uwierzytelniania operacja jest oznaczona tokenem Bearer tylko wtedy, gdy przyjmuje go jej polityka albo
+  schemat domyślny.
+- Domyślna polityka autoryzacji (fallback policy) obejmuje też dokument i strony: wymagają wtedy zalogowanego użytkownika.
 - Endpointy tylko dla środowiska Development są zmapowane w chwili zapisu dokumentu. Pomiń je przez `.ExcludeFromDescription()`.
 - Właściwość treści żądania, która powtarza parametr z adresu (`request.Number = number`), jest pomijana tylko wtedy, gdy typ jest
   wyłącznie treścią żądania. Typ, który jest też zwracany, ją zachowuje.

@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 
 namespace TailoredApps.Shared.WebApi.OpenApi.Transformers;
@@ -26,9 +25,7 @@ internal sealed class BearerSecurityTransformer : IOpenApiOperationTransformer, 
         if (metadata.OfType<IAllowAnonymous>().Any())
             return;
 
-        var protectedByItself = metadata.Any(item => item is IAuthorizeData or AuthorizationPolicy);
-        var protectedByDefault = context.ApplicationServices.GetService<IOptions<AuthorizationOptions>>()?.Value.FallbackPolicy is not null;
-        if ((!protectedByItself && !protectedByDefault) || !await UsesBearerAsync(context.ApplicationServices))
+        if (!await AcceptsBearerAsync(metadata, context.ApplicationServices))
             return;
 
         (operation.Security ??= []).Add(new OpenApiSecurityRequirement
@@ -39,7 +36,7 @@ internal sealed class BearerSecurityTransformer : IOpenApiOperationTransformer, 
 
     public async Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
-        if (!await UsesBearerAsync(context.ApplicationServices))
+        if (context.ApplicationServices.GetService<IAuthenticationSchemeProvider>() is not { } schemes || !await HasBearerAsync(schemes))
             return;
 
         document.Components ??= new OpenApiComponents();
@@ -52,8 +49,53 @@ internal sealed class BearerSecurityTransformer : IOpenApiOperationTransformer, 
         });
     }
 
-    /// <summary>By the name of the handler: the JWT one is in a package this library does not need.</summary>
-    private static async Task<bool> UsesBearerAsync(IServiceProvider services)
-        => services.GetService<IAuthenticationSchemeProvider>() is { } provider
-            && (await provider.GetAllSchemesAsync()).Any(scheme => scheme.HandlerType.Name is "JwtBearerHandler" or "BearerTokenHandler");
+    /// <summary>
+    /// Whether the endpoint needs a user, and a bearer token is a way to be one: the schemes of its policy count, and
+    /// the default scheme when the policy names none. The same rules as in the authorization middleware.
+    /// </summary>
+    private static async Task<bool> AcceptsBearerAsync(IList<object> metadata, IServiceProvider services)
+    {
+        if (services.GetService<IAuthenticationSchemeProvider>() is not { } schemes || services.GetService<IAuthorizationPolicyProvider>() is not { } policies)
+            return false;
+
+        // With the fallback policy, when the endpoint says nothing itself.
+        var policy = await AuthorizationPolicy.CombineAsync(policies, metadata.OfType<IAuthorizeData>(), metadata.OfType<AuthorizationPolicy>());
+        if (policy is null && !metadata.OfType<IAuthorizationRequirementData>().Any())
+            return false;
+
+        if (policy is not { AuthenticationSchemes.Count: > 0 })
+            return await IsBearerAsync(await schemes.GetDefaultAuthenticateSchemeAsync(), schemes);
+
+        foreach (var name in policy.AuthenticationSchemes)
+        {
+            if (await IsBearerAsync(await schemes.GetSchemeAsync(name), schemes))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// A scheme that forwards to others chooses for every request, so it accepts a token when the application has a
+    /// bearer scheme: AddPolicyScheme, and the "bearer or cookie" scheme of ASP.NET Core Identity.
+    /// </summary>
+    private static async Task<bool> IsBearerAsync(AuthenticationScheme? scheme, IAuthenticationSchemeProvider schemes)
+        => scheme is not null
+            && (IsHandler(scheme, "JwtBearerHandler", "BearerTokenHandler")
+                || (IsHandler(scheme, "PolicySchemeHandler", "CompositeIdentityHandler") && await HasBearerAsync(schemes)));
+
+    private static async Task<bool> HasBearerAsync(IAuthenticationSchemeProvider schemes)
+        => (await schemes.GetAllSchemesAsync()).Any(scheme => IsHandler(scheme, "JwtBearerHandler", "BearerTokenHandler"));
+
+    /// <summary>By the name of the handler or of a base class: the JWT one is in a package this library does not need.</summary>
+    private static bool IsHandler(AuthenticationScheme scheme, params string[] names)
+    {
+        for (var type = scheme.HandlerType; type is not null; type = type.BaseType)
+        {
+            if (names.Contains(type.Name))
+                return true;
+        }
+
+        return false;
+    }
 }

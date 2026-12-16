@@ -187,6 +187,9 @@ git diff --exit-code -- src/Shop.Api/openapi
 - A project with several target frameworks writes the document from the first one, and only when all of them are built:
   `dotnet run -f net11.0` does not update it.
 - XML comments of a minimal API come from a handler that is a public method; a lambda or a private method has none.
+- With several authentication schemes, an operation is marked with the bearer token only when its policy, or the default scheme,
+  accepts one.
+- A fallback authorization policy also covers the document and the pages: they need a signed-in user then.
 - Development-only endpoints are mapped when the document is written. Leave them out with `.ExcludeFromDescription()`.
 - A property of a request body that repeats a route parameter (`request.Number = number`) is left out only when the type is
   nothing but a request body. A type that is also returned keeps it.
