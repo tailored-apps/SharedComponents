@@ -24,6 +24,11 @@
 	  <PackageReference Include="MailKit" />
 	  <PackageReference Include="MimeKit" />
 	  <PackageReference Include="Microsoft.Identity.Web.Certificate" />
+	  <!--
+	    Not used by the code. Microsoft.IdentityModel.Tokens asks for 10.0.2, which is vulnerable
+	    (NU1903, GHSA-jhxf-6qff-p2jg); the direct reference raises it here and for the users of the package.
+	  -->
+	  <PackageReference Include="Microsoft.Bcl.Cryptography" />
 	</ItemGroup>
 
 	<ItemGroup>
