@@ -18,7 +18,7 @@
 		<PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
 		<PackageVersion Include="FluentValidation" Version="12.*" />
 		<PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.*" />
-		<PackageVersion Include="MailKit" Version="5.0.0" />
+		<PackageVersion Include="MailKit" Version="5.1.1" />
 		<!--
 			A community fork of MediatR 12.5.0 (Apache-2.0); MediatR itself is commercial from 13.0.
 			Line 13 of the fork targets net10.0 and net11.0 only, is compiled with runtime async on net11.0 and
@@ -28,28 +28,28 @@
 		<!-- Used by the sample service in samples/ only: the libraries do not depend on a mapper. -->
 		<PackageVersion Include="ForkForward.Mapper" Version="15.0.0" />
 		<PackageVersion Include="MudBlazor" Version="9.*" />
-		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+		<PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
 		<PackageVersion Include="MicroElements.AspNetCore.OpenApi.FluentValidation" Version="7.3.3" />
 		<PackageVersion Include="Microsoft.Extensions.ML" Version="6.0.0" />
-		<PackageVersion Include="Microsoft.Identity.Web.Certificate" Version="4.18.0" />
+		<PackageVersion Include="Microsoft.Identity.Web.Certificate" Version="4.19.0" />
 		<PackageVersion Include="Microsoft.ML" Version="6.0.0" />
 		<PackageVersion Include="Microsoft.ML.AutoML" Version="0.24.0" />
 		<PackageVersion Include="Microsoft.ML.ImageAnalytics" Version="6.0.0" />
 		<PackageVersion Include="Microsoft.ML.Vision" Version="6.0.0" />
 		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.*" />
-		<PackageVersion Include="MimeKit" Version="5.0.0" />
+		<PackageVersion Include="MimeKit" Version="5.1.1" />
 		<PackageVersion Include="Moq" Version="4.*" />
 		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.*" />
 		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.*" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.*" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.*" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.*" />
-		<PackageVersion Include="Scalar.AspNetCore" Version="3.5.1" />
+		<PackageVersion Include="Scalar.AspNetCore" Version="3.6.0" />
 		<PackageVersion Include="SciSharp.TensorFlow.Redist" Version="2.16.0" />
 		<PackageVersion Include="Scrutor" Version="7.0.0" />
 		<PackageVersion Include="Stripe.net" Version="47.*" />
 		<PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
-		<PackageVersion Include="System.Linq.Dynamic.Core" Version="1.8.0" />
+		<PackageVersion Include="System.Linq.Dynamic.Core" Version="1.8.1" />
 		<PackageVersion Include="xunit" Version="2.*" />
 		<PackageVersion Include="xunit.runner.visualstudio" Version="2.*" />
 	</ItemGroup>
