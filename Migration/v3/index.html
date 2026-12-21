@@ -1,0 +1,3002 @@
+
+
+
+<!doctype html>
+<html lang="pl" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Reusable components for webapps">
+      
+      
+        <meta name="author" content="Tailored Apps.">
+      
+      
+        <link rel="canonical" href="https://shared.tailoredapps.pl/Migration/v3/">
+      
+      
+      
+      
+        <link rel="prev" href="../../Demo/OpenApi/">
+      
+      
+        <link rel="next" href="../v2/">
+      
+      
+        
+          <link rel="alternate" href="/" hreflang="pl">
+        
+          <link rel="alternate" href="/en/" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Do 3.0 (test) - Tailored Apps. .NET Shared Components</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/diagrams.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","GOOGLE_ANALYTICS_KEY"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","GOOGLE_ANALYTICS_KEY",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=GOOGLE_ANALYTICS_KEY",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Przejdź do treści
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Nagłówek">
+    <a href="../.." title="Tailored Apps. .NET Shared Components" class="md-header__button md-logo" aria-label="Tailored Apps. .NET Shared Components" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-blocks" viewBox="0 0 24 24"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect width="8" height="8" x="14" y="2" rx="1"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Nawigacja</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Tailored Apps. .NET Shared Components
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Do 3.0 (test)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Przełącz na jasny motyw"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Przełącz na jasny motyw" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Przełącz na ciemny motyw"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Przełącz na ciemny motyw" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Użyj ustawienia systemu"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Użyj ustawienia systemu" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Wybierz język">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="/" hreflang="pl" class="md-select__link">
+              Polski
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="/en/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Szukaj</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Szukaj">
+  <button type="button" class="md-search__button">
+    Szukaj
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/tailored-apps/SharedComponents" title="Przejdź do repozytorium" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SharedComponents
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Zakładki" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Libraries/DateTime/" class="md-tabs__link">
+          
+  
+  Libraries
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Demo/" class="md-tabs__link">
+          
+  
+  Aplikacja demo
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="././" class="md-tabs__link">
+          
+  
+  Aktualizacja
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../Platform/" class="md-tabs__link">
+          
+  
+  O projekcie
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Nawigacja" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Tailored Apps. .NET Shared Components" class="md-nav__button md-logo" aria-label="Tailored Apps. .NET Shared Components" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-blocks" viewBox="0 0 24 24"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect width="8" height="8" x="14" y="2" rx="1"/></svg>
+
+    </a>
+    Tailored Apps. .NET Shared Components
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/tailored-apps/SharedComponents" title="Przejdź do repozytorium" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SharedComponents
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/DateTime/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Libraries
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Libraries
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/Email/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Email
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Email
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Email/Models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Email/Office365/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Office365
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/EntityFramework/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EntityFramework
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  EntityFramework
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/EntityFramework/UnitOfWork.WebApiCore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UnitOfWork.WebApiCore
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/EntityFramework/UnitOfWork.MinimalApi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  UnitOfWork.MinimalApi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/ExceptionHandling/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ExceptionHandling
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  ExceptionHandling
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/ExceptionHandling/MinimalApi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MinimalApi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/Mediator/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mediator
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Mediator
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Mediator/Caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Caching
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Mediator/Email/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Email
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Mediator/ML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ML
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Mediator/PagedRequest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PagedRequest
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/Payments/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Payments
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Payments
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6_2" id="__nav_2_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Providers
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_6_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Providers
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/Adyen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adyen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/CashBill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  CashBill
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/HotPay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HotPay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/PayNow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PayNow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/PayU/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PayU
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/Przelewy24/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Przelewy24
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/Revolut/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revolut
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/Stripe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stripe
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Payments/Providers/Tpay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tpay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Querying/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Libraries/WebApi/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  WebApi
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  WebApi
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/WebApi/OpenApi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenApi
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Demo/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aplikacja demo
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Aplikacja demo
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Demo/OpenApi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenAPI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aktualizacja
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Aktualizacja
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Do 3.0 (test)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Do 3.0 (test)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Spis treści">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Spis treści
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#co-sie-zmienia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Co się zmienia
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Co się zmienia">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biblioteki-mediatora-zmieniaja-nazwe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Biblioteki mediatora zmieniają nazwę
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stripe-zgasza-bedy-bramki-tak-jak-pozostali-dostawcy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stripe zgłasza błędy bramki tak jak pozostali dostawcy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#odrzucone-zadania-nie-sa-juz-logowane-jako-bedy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Odrzucone żądania nie są już logowane jako błędy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usuniete-przestarzae-skadowe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Usunięte przestarzałe składowe
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#klasyfikacja-obrazow-opisuje-model-ktory-zaadowaa" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Klasyfikacja obrazów opisuje model, który załadowała
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nowe-paczki-dla-minimal-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nowe paczki dla minimal API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trimming-i-nativeaot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Trimming i NativeAOT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lista-kontrolna" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lista kontrolna
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#przykad" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Przykład
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#na-co-uwazac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Na co uważać
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ai-agent-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🤖 AI Agent Prompt
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../v2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Do 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../Platform/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  O projekcie
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  O projekcie
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Zależności
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bezpieczeństwo
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Libraries/Readme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Spis treści">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Spis treści
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#co-sie-zmienia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Co się zmienia
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Co się zmienia">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biblioteki-mediatora-zmieniaja-nazwe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Biblioteki mediatora zmieniają nazwę
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stripe-zgasza-bedy-bramki-tak-jak-pozostali-dostawcy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stripe zgłasza błędy bramki tak jak pozostali dostawcy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#odrzucone-zadania-nie-sa-juz-logowane-jako-bedy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Odrzucone żądania nie są już logowane jako błędy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usuniete-przestarzae-skadowe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Usunięte przestarzałe składowe
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#klasyfikacja-obrazow-opisuje-model-ktory-zaadowaa" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Klasyfikacja obrazów opisuje model, który załadowała
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nowe-paczki-dla-minimal-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nowe paczki dla minimal API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trimming-i-nativeaot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Trimming i NativeAOT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lista-kontrolna" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lista kontrolna
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#przykad" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Przykład
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#na-co-uwazac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Na co uważać
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ai-agent-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        🤖 AI Agent Prompt
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Nawigacja" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="././" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Aktualizacja
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/tailored-apps/SharedComponents/edit/master/docs/Migration/v3.md" title="Edytuj tę stronę" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edytuj tę stronę</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/tailored-apps/SharedComponents/raw/master/docs/Migration/v3.md" title="Zobacz kod źródłowy tej strony" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">Zobacz kod źródłowy tej strony</span>
+    </a>
+  
+
+
+<h1 id="aktualizacja-do-30-wersja-testowa">Aktualizacja do 3.0 (wersja testowa)<a class="headerlink" href="#aktualizacja-do-30-wersja-testowa" title="Permanent link">&para;</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Faza testowa</p>
+<p>Linia 3.0 jest wydawana jako <strong>wersje przedpremierowe</strong> (<code>3.0.0-preview.N</code>). API może się jeszcze zmienić przed wydaniem <code>3.0.0</code>.
+Aplikacje produkcyjne zostają przy <code>2.1.x</code> (gałąź <code>release/2.1</code>, poprawki), dopóki 3.0 nie wyjdzie z fazy testów.</p>
+</div>
+<p>Ta strona zbiera to, co trzeba zrobić <strong>w kodzie aplikacji</strong> przy przejściu z 2.x na 3.0.</p>
+<hr />
+<h2 id="co-sie-zmienia">Co się zmienia<a class="headerlink" href="#co-sie-zmienia" title="Permanent link">&para;</a></h2>
+<p>Biblioteki mediatora przestają zależeć od pakietu <strong>MediatR</strong> i korzystają z
+<a href="https://www.nuget.org/packages/ForkForward.Mediator"><strong>ForkForward.Mediator</strong></a> — społecznościowego forka MediatR 12.5.0, ostatniej wersji
+na licencji Apache-2.0 (MediatR od wersji 13 ma licencję komercyjną). Fork ma te same typy, składowe i zachowanie, ale <strong>własną przestrzeń
+nazw i własny zestaw</strong>: <code>ForkForward.Mediator</code> zamiast <code>MediatR</code>.</p>
+<h3 id="biblioteki-mediatora-zmieniaja-nazwe">Biblioteki mediatora zmieniają nazwę<a class="headerlink" href="#biblioteki-mediatora-zmieniaja-nazwe" title="Permanent link">&para;</a></h3>
+<p>Skoro nie ma już pakietu MediatR, biblioteki tracą też jego nazwę. Pakiety, zestawy i przestrzenie nazw zmieniają się razem:</p>
+<table>
+<thead>
+<tr>
+<th>2.x</th>
+<th>3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TailoredApps.Shared.MediatR</code></td>
+<td><code>TailoredApps.Shared.Mediator</code></td>
+</tr>
+<tr>
+<td><code>TailoredApps.Shared.MediatR.Caching</code></td>
+<td><code>TailoredApps.Shared.Mediator.Caching</code></td>
+</tr>
+<tr>
+<td><code>TailoredApps.Shared.MediatR.Email</code></td>
+<td><code>TailoredApps.Shared.Mediator.Email</code></td>
+</tr>
+<tr>
+<td><code>TailoredApps.Shared.MediatR.PagedRequest</code></td>
+<td><code>TailoredApps.Shared.Mediator.PagedRequest</code></td>
+</tr>
+<tr>
+<td><code>TailoredApps.Shared.MediatR.ML</code> (przestrzeń nazw <code>TailoredApps.Shared.MediatR.ImageClassification</code>)</td>
+<td><code>TailoredApps.Shared.Mediator.ML</code> (przestrzeń nazw <code>TailoredApps.Shared.Mediator.ImageClassification</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Każda przestrzeń nazw poniżej zmienia się tak samo (<code>TailoredApps.Shared.MediatR.DI</code> → <code>TailoredApps.Shared.Mediator.DI</code> itd.). Typy, składowe
+i klucze konfiguracji zachowują nazwy.</p>
+<p>Stare identyfikatory pakietów zostają na nuget.org z wersjami 2.x i nie dostaną wydania 3.0. Wydania <code>3.0.0-preview.1</code> i
+<code>3.0.0-preview.2</code> wyszły jeszcze pod starymi nazwami.</p>
+<p>Biblioteki zależą od <strong>ForkForward.Mediator 13</strong>: linia 13 jest wydawana tylko dla <code>net10.0</code> i <code>net11.0</code> (tak jak te biblioteki), jej asset
+<code>net11.0</code> jest skompilowany z runtime async i działa w aplikacjach publikowanych z NativeAOT. Dla kodu aplikacji różnic względem 12.x nie ma;
+aplikacja, która sama odwołuje się do <code>ForkForward.Mediator</code>, podnosi go do 13.</p>
+<h3 id="stripe-zgasza-bedy-bramki-tak-jak-pozostali-dostawcy">Stripe zgłasza błędy bramki tak jak pozostali dostawcy<a class="headerlink" href="#stripe-zgasza-bedy-bramki-tak-jak-pozostali-dostawcy" title="Permanent link">&para;</a></h3>
+<p>W 2.x dostawca Stripe przepuszczał każdy błąd API jako <code>StripeException</code> z SDK Stripe.net. Od 3.0 stosuje te same reguły co
+pozostałe osiem dostawców:</p>
+<table>
+<thead>
+<tr>
+<th>Sytuacja</th>
+<th>2.x</th>
+<th>3.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RegisterPayment</code>: Stripe nie obsłużył wywołania (5xx, 408, 429, brak odpowiedzi)</td>
+<td><code>StripeException</code></td>
+<td><code>PaymentGatewayException</code> (to <code>HttpRequestException</code>), <code>StripeException</code> w <code>InnerException</code></td>
+</tr>
+<tr>
+<td><code>RegisterPayment</code>: Stripe odmówił (4xx — złe parametry, nieaktywna metoda płatności, zły klucz)</td>
+<td><code>StripeException</code></td>
+<td><code>PaymentStatus = Rejected</code>, komunikat Stripe w <code>ResponseObject</code></td>
+</tr>
+<tr>
+<td><code>GetStatus</code>: dowolny błąd, także 404</td>
+<td><code>StripeException</code></td>
+<td><code>PaymentGatewayException</code></td>
+</tr>
+</tbody>
+</table>
+<p>Aplikacja, która już łapie <code>HttpRequestException</code> wokół <code>RegisterPayment</code> i <code>GetStatus</code> (zalecane od 2.0), obsługuje teraz Stripe tym
+samym blokiem. Obsługa webhooków Stripe się nie zmienia.</p>
+<h3 id="odrzucone-zadania-nie-sa-juz-logowane-jako-bedy">Odrzucone żądania nie są już logowane jako błędy<a class="headerlink" href="#odrzucone-zadania-nie-sa-juz-logowane-jako-bedy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Mediator</strong> — <code>LoggingBehavior</code> zapisuje żądanie odrzucone przez walidację (<code>ValidationException</code>) na poziomie <strong>Information</strong>:
+  <code>Request GetProduct rejected by validation …; invalid: Id</code>, z samymi nazwami pól (komunikaty walidacji mogą cytować wartości wysłane przez
+  klienta). Żądanie anulowane przez wywołującego (<code>OperationCanceledException</code> przy anulowanym tokenie żądania) — też Information. Każdy inny
+  wyjątek handlera, jak dotąd, Error.</li>
+<li><strong>ExceptionHandling</strong> — <code>ConfigureExceptionHandler()</code> nie oznacza już jako błędu wyjątku, któremu provider nadał status 4xx: middleware
+  nie zapisuje <code>An unhandled exception has occurred while executing the request.</code> na poziomie Error i nie dodaje tagu <code>error.type</code> do metryki
+  <code>http.server.request.duration</code>. Wyjątek trafia do logu na poziomie Debug, w kategorii <code>TailoredApps.Shared.ExceptionHandling</code>. Odpowiedzi 5xx
+  — bez zmian.</li>
+</ul>
+<p>Wcześniej jeden błąd walidacji dawał dwa wpisy Error ze stosem wywołań.</p>
+<h3 id="usuniete-przestarzae-skadowe">Usunięte przestarzałe składowe<a class="headerlink" href="#usuniete-przestarzae-skadowe" title="Permanent link">&para;</a></h3>
+<p>Składowe oznaczone w 2.x jako <code>[Obsolete]</code> zostały usunięte. Kompilator 2.x ostrzegał o każdym ich użyciu (CS0618).</p>
+<table>
+<thead>
+<tr>
+<th>Usunięte</th>
+<th>Zamiast</th>
+<th>Po aktualizacji bez zmiany</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IDateTimeProvider.UtcTimeOfDaty</code>, <code>DateTimeProvider.UtcTimeOfDaty</code> (literówka)</td>
+<td><code>UtcTimeOfDay</code></td>
+<td>Błąd kompilacji (CS1061)</td>
+</tr>
+<tr>
+<td><code>FilterCollection.AddExceptionHAndlingFilterAttribute()</code> (literówka)</td>
+<td><code>AddExceptionHandlingFilterAttribute()</code></td>
+<td>Błąd kompilacji (CS1061)</td>
+</tr>
+<tr>
+<td><code>PayNowServiceOptions.ApiUrl</code>, klucz <code>Payments:Providers:PayNow:ApiUrl</code></td>
+<td><code>ServiceUrl</code></td>
+<td>Kod: błąd kompilacji. Konfiguracja: <strong>host nie startuje</strong> z komunikatem <code>'Payments:Providers:PayNow:ApiUrl' is no longer read (removed in 3.0): rename it to 'ServiceUrl'.</code></td>
+</tr>
+<tr>
+<td><code>TpayServiceOptions.ApiUrl</code>, klucz <code>Payments:Providers:Tpay:ApiUrl</code></td>
+<td><code>ServiceUrl</code></td>
+<td>jak wyżej, dla Tpay</td>
+</tr>
+</tbody>
+</table>
+<p>Stary klucz konfiguracji jest wykrywany celowo: gdyby był tylko pomijany, konfiguracja sandboxu (<code>ApiUrl</code> z adresem sandboxu) po aktualizacji
+łączyłaby się po cichu z produkcyjnym adresem domyślnym <code>ServiceUrl</code>.</p>
+<h3 id="klasyfikacja-obrazow-opisuje-model-ktory-zaadowaa">Klasyfikacja obrazów opisuje model, który załadowała<a class="headerlink" href="#klasyfikacja-obrazow-opisuje-model-ktory-zaadowaa" title="Permanent link">&para;</a></h3>
+<p>Od 2.1.1 predykcja zawiera opis modelu w <code>ImagePrediction.ModelInfo</code> (nazwa pliku, checksum, wersja). W 2.x opis był czytany ze
+skonfigurowanego pliku modelu przy pierwszym użyciu załadowanego modelu. W 3.0 zapisuje go loader biblioteki w chwili ładowania modelu,
+z tych samych bajtów:</p>
+<div class="language-csharp highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// 2.x</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">pool</span><span class="p">.</span><span class="n">FromFile</span><span class="p">(</span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">[</span><span class="n">ImageClassificationOptions</span><span class="p">.</span><span class="n">ModelFilePathConfig</span><span class="p">]</span><span class="o">!</span><span class="p">);</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1">// 3.0</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">pool</span><span class="p">.</span><span class="n">FromModelFile</span><span class="p">(</span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">[</span><span class="n">ImageClassificationOptions</span><span class="p">.</span><span class="n">ModelFilePathConfig</span><span class="p">]</span><span class="o">!</span><span class="p">);</span>
+</span></code></pre></div>
+<p>Z <code>FromFile</code> z ML.NET model nadal się ładuje, a <code>Scores</code> są wypełniane, ale <code>ModelInfo</code> ma wartość <code>null</code>: opis odczytany później mógłby
+dotyczyć innego pliku niż ten, z którego pochodzi model. <code>FromModelFile(path, watchForChanges = true)</code> obserwuje plik tak jak <code>FromFile</code>.</p>
+<h3 id="nowe-paczki-dla-minimal-api">Nowe paczki dla minimal API<a class="headerlink" href="#nowe-paczki-dla-minimal-api" title="Permanent link">&para;</a></h3>
+<p>Dwie nowe, osobne paczki — nic nie zmieniają w istniejących i niczego nie trzeba migrować:</p>
+<ul>
+<li><a href="../../Libraries/ExceptionHandling/MinimalApi/"><code>ExceptionHandling.MinimalApi</code></a> — <code>WithExceptionHandling()</code> i <code>WithValidation&lt;TRequest&gt;()</code>
+  jako filtry endpointów, z tym samym modelem błędu co middleware i filtr MVC; zgodna z NativeAOT.</li>
+<li><a href="../../Libraries/EntityFramework/UnitOfWork.MinimalApi/"><code>EntityFramework.UnitOfWork.MinimalApi</code></a> — <code>WithUnitOfWorkTransaction()</code>:
+  commit po sukcesie, rollback po wyjątku albo wyniku ze statusem ≥ 400, czyli reguły filtra MVC.</li>
+</ul>
+<h3 id="trimming-i-nativeaot">Trimming i NativeAOT<a class="headerlink" href="#trimming-i-nativeaot" title="Permanent link">&para;</a></h3>
+<p><code>DateTime</code>, <code>Querying</code>, <code>Email</code>, <code>Email.Models</code>, <code>ExceptionHandling</code>, <code>WebApi</code>, <code>Payments</code> i ośmiu dostawców HTTP (wszyscy poza Stripe)
+deklarują w 3.0 zgodność z trimmingiem i NativeAOT (w Web API: na minimal API, nie na kontrolerach): opcje są wiązane kodem generowanym w czasie kompilacji, a JSON bramek serializowany przez generowane metadane. Dla aplikacji
+nic się nie zmienia — treść żądań i podpisy są identyczne. Szczegóły i lista bibliotek: <a href="../../Platform/#trimming-i-nativeaot">Trimming i NativeAOT</a>.</p>
+<p>To samo dotyczy <code>Mediator</code>, <code>Mediator.Caching</code>, <code>Mediator.Email</code> i <code>Mediator.PagedRequest</code> (na ForkForward.Mediator 13). Zwykła aplikacja nie zmienia
+niczego: skanowanie i <code>RegisterPipelineBehaviors()</code> działają jak dotąd. Aplikacja trimowana lub publikowana z NativeAOT rejestruje handlery,
+behaviory i polityki po nazwie nowymi metodami <code>PipelineRegistration</code> (<code>AddPipelineBehaviors&lt;,&gt;()</code>, <code>AddCachePolicy&lt;,,&gt;()</code>,
+<code>AddFallbackHandler&lt;,,&gt;()</code>, <code>AddRetryPolicy&lt;,,&gt;()</code>, <code>AddCacheSerialization(...)</code>) — zob. <a href="../../Libraries/Mediator/#trimming-i-nativeaot">Mediator: Trimming i NativeAOT</a>.
+<code>RegisterPipelineBehaviors(assembly)</code> ma teraz adnotacje <code>RequiresUnreferencedCode</code> / <code>RequiresDynamicCode</code>: projekt z włączonymi analizatorami
+trimmingu dostaje w miejscu wywołania ostrzeżenie <code>IL2026</code> / <code>IL3050</code>.</p>
+<p>Jedna zmiana zachowania: <code>CashbillHttpClient.MakeFormRequest&lt;T&gt;()</code> odczytuje odpowiedzi tylko jako typy, dla których biblioteka ma metadane
+JSON — modele CashBill (<code>Payment</code>, <code>PaymentStatus</code>, <code>List&lt;PaymentChannels&gt;</code>) i typy wbudowane. Dla własnego typu zgłasza
+<code>NotSupportedException</code>, zanim żądanie zostanie wysłane.</p>
+<p>Poza tym biblioteki nie mają w 3.0 zmian wymagających modyfikacji kodu.</p>
+<hr />
+<h2 id="lista-kontrolna">Lista kontrolna<a class="headerlink" href="#lista-kontrolna" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    start(["aplikacja na 2.x"])
+    start -- "mediator" --&gt; s1["kroki 1-5&lt;br/&gt;nowe pakiety i nazwy"]
+    start -- "Stripe" --&gt; s2["krok 7&lt;br/&gt;obsługa błędów"]
+    start -- "klasyfikacja obrazów" --&gt; s3["krok 10&lt;br/&gt;FromModelFile"]
+    start -- "zawsze" --&gt; all["kroki 6, 8, 9&lt;br/&gt;wersje, alerty, usunięte składowe"]
+    s1 --&gt; done(["build i testy na 3.0"])
+    s2 --&gt; done
+    s3 --&gt; done
+    all --&gt; done</code></pre>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Co zrobić</th>
+<th>Skutek pominięcia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Usunąć z aplikacji pakiet <code>MediatR</code> (i <code>MediatR.Contracts</code>), dodać <code>ForkForward.Mediator</code> — albo polegać na zależności przechodniej z <code>TailoredApps.Shared.Mediator</code></td>
+<td>Dwa różne zestawy typów <code>IRequest</code> / <code>IRequestHandler</code>; handlery nie są znajdowane</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Zamienić <code>using MediatR;</code> na <code>using ForkForward.Mediator;</code> (także <code>MediatR.Pipeline</code> → <code>ForkForward.Mediator.Pipeline</code> itd.)</td>
+<td>Błędy kompilacji (CS0246) lub niezgodność typów</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Zamienić <code>AddMediatR(...)</code> na <code>AddMediator(...)</code>, a <code>MediatRServiceConfiguration</code> na <code>MediatorServiceConfiguration</code></td>
+<td>Błąd kompilacji (CS1061)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Zamienić referencje do pakietów <code>TailoredApps.Shared.MediatR*</code> na <code>TailoredApps.Shared.Mediator*</code></td>
+<td>Stare pakiety kończą się na <code>3.0.0-preview.2</code>: restore nie powiedzie się albo po cichu zostanie stare wydanie testowe</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Zamienić <code>using TailoredApps.Shared.MediatR</code> na <code>using TailoredApps.Shared.Mediator</code> (każda podprzestrzeń)</td>
+<td>Błąd kompilacji (CS0234)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Podnieść <strong>wszystkie</strong> pakiety <code>TailoredApps.Shared.*</code> do tej samej wersji 3.0</td>
+<td>Mieszanie 2.x i 3.0 daje dwa mediatory w jednym procesie</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Stripe: obsłużyć awarię przez <code>catch (HttpRequestException)</code>, a odmowę przez <code>PaymentStatus == Rejected</code>; usunąć <code>catch (StripeException)</code> wokół <code>RegisterPayment</code> i <code>GetStatus</code></td>
+<td>Awaria Stripe omija dotychczasowy blok <code>catch (StripeException)</code>, a odmowa nie jest wyjątkiem i zostaje nieobsłużona</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Przejrzeć alerty i zapytania, które liczą wpisy Error lub <code>error.type</code> dla odpowiedzi 4xx</td>
+<td>Alert na „błędy walidacji” przestaje się uruchamiać</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Zamienić <code>UtcTimeOfDaty</code> na <code>UtcTimeOfDay</code>, <code>AddExceptionHAndlingFilterAttribute</code> na <code>AddExceptionHandlingFilterAttribute</code>, a w konfiguracji PayNow i Tpay klucz <code>ApiUrl</code> na <code>ServiceUrl</code></td>
+<td>Błąd kompilacji albo host, który nie startuje</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Klasyfikacja obrazów: zamienić <code>pool.FromFile(...)</code> na <code>pool.FromModelFile(...)</code></td>
+<td><code>ImagePrediction.ModelInfo</code> ma wartość <code>null</code>, bez błędu</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="przykad">Przykład<a class="headerlink" href="#przykad" title="Permanent link">&para;</a></h2>
+<div class="language-csharp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// 2.x</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">MediatR</span><span class="p">;</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">using</span><span class="w"> </span><span class="nn">TailoredApps.Shared.MediatR.DI</span><span class="p">;</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddMediatR</span><span class="p">(</span><span class="n">cfg</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">cfg</span><span class="p">.</span><span class="n">RegisterServicesFromAssembly</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Program</span><span class="p">).</span><span class="n">Assembly</span><span class="p">));</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="kt">var</span><span class="w"> </span><span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PipelineRegistration</span><span class="p">(</span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">);</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">pipeline</span><span class="p">.</span><span class="n">RegisterPipelineBehaviors</span><span class="p">();</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">pipeline</span><span class="p">.</span><span class="n">RegisterPipelineBehaviors</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Program</span><span class="p">).</span><span class="n">Assembly</span><span class="p">);</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">public</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">GetProduct</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IRequest</span><span class="o">&lt;</span><span class="n">ProductDto</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">GetProductHandler</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IRequestHandler</span><span class="o">&lt;</span><span class="n">GetProduct</span><span class="p">,</span><span class="w"> </span><span class="n">ProductDto</span><span class="o">&gt;</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">{</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">ProductDto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Handle</span><span class="p">(</span><span class="n">GetProduct</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="cm">/* … */</span><span class="p">;</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="language-csharp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// 3.0</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">ForkForward.Mediator</span><span class="p">;</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">using</span><span class="w"> </span><span class="nn">TailoredApps.Shared.Mediator.DI</span><span class="p">;</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddMediator</span><span class="p">(</span><span class="n">cfg</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">cfg</span><span class="p">.</span><span class="n">RegisterServicesFromAssembly</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Program</span><span class="p">).</span><span class="n">Assembly</span><span class="p">));</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kt">var</span><span class="w"> </span><span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">PipelineRegistration</span><span class="p">(</span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">);</span><span class="w">     </span><span class="c1">// rejestracja bibliotek TailoredApps — bez zmian</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">pipeline</span><span class="p">.</span><span class="n">RegisterPipelineBehaviors</span><span class="p">();</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">pipeline</span><span class="p">.</span><span class="n">RegisterPipelineBehaviors</span><span class="p">(</span><span class="k">typeof</span><span class="p">(</span><span class="n">Program</span><span class="p">).</span><span class="n">Assembly</span><span class="p">);</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">public</span><span class="w"> </span><span class="k">record</span><span class="w"> </span><span class="nf">GetProduct</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IRequest</span><span class="o">&lt;</span><span class="n">ProductDto</span><span class="o">&gt;</span><span class="p">;</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">GetProductHandler</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">IRequestHandler</span><span class="o">&lt;</span><span class="n">GetProduct</span><span class="p">,</span><span class="w"> </span><span class="n">ProductDto</span><span class="o">&gt;</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">{</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">ProductDto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Handle</span><span class="p">(</span><span class="n">GetProduct</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="cm">/* … */</span><span class="p">;</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Zmieniają się tylko dyrektywy <code>using</code> i nazwa metody rejestrującej mediator. <code>IRequest&lt;&gt;</code>, <code>IRequestHandler&lt;,&gt;</code>, <code>IPipelineBehavior&lt;,&gt;</code>,
+<code>IMediator</code>, <code>ISender</code>, <code>INotification</code> i pozostałe typy mają te same nazwy i składowe.</p>
+<p>W dużym projekcie wystarczą trzy zastąpienia w całym rozwiązaniu: <code>TailoredApps.Shared.MediatR</code> → <code>TailoredApps.Shared.Mediator</code>
+(pliki źródłowe i pliki projektów), <code>using MediatR</code> → <code>using ForkForward.Mediator</code> oraz <code>AddMediatR(</code> → <code>AddMediator(</code>.</p>
+<p>Działający przykład na ForkForward.Mediator — cały pipeline (walidacja, cache, retry, fallback) razem z pozostałymi bibliotekami — jest
+w <a href="../../Demo/">aplikacji demo</a>.</p>
+<hr />
+<h2 id="na-co-uwazac">Na co uważać<a class="headerlink" href="#na-co-uwazac" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Nie mieszaj obu mediatorów.</strong> Handler implementujący <code>MediatR.IRequestHandler&lt;,&gt;</code> nie zostanie wywołany przez <code>ForkForward.Mediator.IMediator</code>
+  i odwrotnie — to różne typy. Po migracji w aplikacji nie powinno zostać żadne odwołanie do pakietu <code>MediatR</code>.</li>
+<li><strong><code>Mediator</code> jest teraz także przestrzenią nazw.</strong> Kod, którego własna przestrzeń nazw zaczyna się od <code>TailoredApps.Shared.</code>, a który używa
+  klasy <code>Mediator</code> z ForkForward.Mediator po krótkiej nazwie, przestaje się kompilować (CS0118); trzeba tam pisać <code>ForkForward.Mediator.Mediator</code>.
+  <code>IMediator</code>, <code>ISender</code> i pozostałych typów to nie dotyczy, podobnie jak kodu w innych przestrzeniach nazw.</li>
+<li><strong>Biblioteki firm trzecich oparte na MediatR</strong> (np. własne pakiety z handlerami) trzeba przebudować na <code>ForkForward.Mediator</code>, zanim zadziałają z 3.0.</li>
+<li><strong>Zachowanie jest to z MediatR 12.5.0</strong> — kolejność behaviorów, publikowanie powiadomień i rejestracja z assembly działają tak samo.</li>
+<li><code>ForkForward.Mediator</code> to młody pakiet. Dlatego 3.0 jest w fazie testowej: sprawdź go w jednej aplikacji, zanim przeniesiesz kolejne.</li>
+<li><strong>Szczegóły błędu Stripe</strong> (<code>StripeError.Code</code>, <code>Type</code>) są dalej dostępne: przy awarii w <code>PaymentGatewayException.InnerException</code>
+  (<code>StripeException</code>), przy odmowie komunikat Stripe jest w <code>PaymentResponse.ResponseObject</code>.</li>
+<li><strong>Własne typy w <code>CashbillHttpClient.MakeFormRequest&lt;T&gt;()</code></strong> nie są już obsługiwane (<code>NotSupportedException</code>) — odczytaj odpowiedź jako
+  <code>JsonElement</code> albo użyj własnego klienta HTTP.</li>
+<li><strong>Wyjątek zamieniany przez providera na 4xx</strong> nie jest już widoczny w logu na poziomie Error. Jeśli aplikacja zamienia na 4xx wyjątki, które
+  są w rzeczywistości błędami serwera, niech provider nadaje im 5xx.</li>
+</ul>
+<p>Opis bibliotek: <a href="../../Libraries/Mediator/">Mediator</a>. Aktualizacja z 1.x: <a href="../v2/">Aktualizacja do 2.0</a>.</p>
+<hr />
+<h2 id="ai-agent-prompt">🤖 AI Agent Prompt<a class="headerlink" href="#ai-agent-prompt" title="Permanent link">&para;</a></h2>
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gu">## Aktualizacja TailoredApps.Shared.* z 2.x do 3.0 (preview) — Instrukcja dla agenta AI</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Aktualizujesz aplikację .NET 10 lub .NET 11 z paczek TailoredApps.Shared.* 2.x do 3.0.0-preview. Zmiany wymagające modyfikacji kodu: mediator, obsługa błędów Stripe i usunięte przestarzałe składowe.
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="gu">### Rejestracja</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">-</span><span class="w"> </span>Podnieś wszystkie paczki TailoredApps.Shared.* do tej samej wersji 3.0.0-preview.N
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">-</span><span class="w"> </span>Usuń odwołania do paczek MediatR i MediatR.Contracts; w razie potrzeby dodaj ForkForward.Mediator
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">-</span><span class="w"> </span>Zamień referencje do paczek TailoredApps.Shared.MediatR, .MediatR.Caching, .MediatR.Email, .MediatR.PagedRequest i .MediatR.ML na TailoredApps.Shared.Mediator, .Mediator.Caching, .Mediator.Email, .Mediator.PagedRequest i .Mediator.ML
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="k">-</span><span class="w"> </span>builder.Services.AddMediatR(...) zamień na builder.Services.AddMediator(...)
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="gu">### Co wymaga zmian w kodzie</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="k">-</span><span class="w"> </span>using TailoredApps.Shared.MediatR... -&gt; using TailoredApps.Shared.Mediator... (każda podprzestrzeń, np. .DI, .PipelineBehaviours, .ImageClassification)
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">-</span><span class="w"> </span>using MediatR; -&gt; using ForkForward.Mediator; (oraz MediatR.Pipeline -&gt; ForkForward.Mediator.Pipeline itd.)
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">-</span><span class="w"> </span>MediatRServiceConfiguration -&gt; MediatorServiceConfiguration
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="k">-</span><span class="w"> </span>Nazwy i składowe IRequest, IRequestHandler, IPipelineBehavior, IMediator, ISender, INotification pozostają bez zmian
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="k">-</span><span class="w"> </span>Stripe: catch (StripeException) wokół RegisterPayment/GetStatus zastąp catch (HttpRequestException) (awaria) i sprawdzeniem PaymentStatus == Rejected (odmowa)
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="k">-</span><span class="w"> </span>Alerty liczące wpisy Error dla błędów walidacji przestaną działać: walidacja jest logowana na poziomie Information
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="k">-</span><span class="w"> </span>Klasyfikacja obrazów: pool.FromFile(path) -&gt; pool.FromModelFile(path); z FromFile ImagePrediction.ModelInfo ma wartość null
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="k">-</span><span class="w"> </span>UtcTimeOfDaty -&gt; UtcTimeOfDay; AddExceptionHAndlingFilterAttribute -&gt; AddExceptionHandlingFilterAttribute; w appsettings*.json, zmiennych środowiskowych i sekretach: Payments:Providers:PayNow:ApiUrl i Payments:Providers:Tpay:ApiUrl -&gt; ServiceUrl (stary klucz zatrzymuje start hosta)
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="gu">### Konfiguracja</span>
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="k">-</span><span class="w"> </span>Brak nowych kluczy konfiguracji
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="gu">### Zasady</span>
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="k">-</span><span class="w"> </span>Po migracji w rozwiązaniu nie może zostać żadne odwołanie do paczki ani przestrzeni nazw MediatR, także TailoredApps.Shared.MediatR*
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="k">-</span><span class="w"> </span>Zmieniają się tylko identyfikatory paczek i przestrzenie nazw: nie zmieniaj nazw typów ani składowych bibliotek TailoredApps
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a><span class="k">-</span><span class="w"> </span>W kodzie, którego przestrzeń nazw zaczyna się od TailoredApps.Shared., pisz ForkForward.Mediator.Mediator dla klasy Mediator (inaczej CS0118)
+</span><span id="__span-3-28"><a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="k">-</span><span class="w"> </span>Nie mieszaj paczek TailoredApps.Shared.* w wersjach 2.x i 3.0 w jednej aplikacji
+</span><span id="__span-3-29"><a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="k">-</span><span class="w"> </span>3.0 jest wersją przedpremierową: nie wdrażaj jej produkcyjnie bez wyraźnej decyzji właściciela aplikacji
+</span></code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Powrót do góry
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Stopka" >
+        
+          
+          <a href="../../Demo/OpenApi/" class="md-footer__link md-footer__link--prev" aria-label="Poprzednia strona: OpenAPI">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Poprzednia strona
+              </span>
+              <div class="md-ellipsis">
+                OpenAPI
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../v2/" class="md-footer__link md-footer__link--next" aria-label="Następna strona: Do 2.0">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Następna strona
+              </span>
+              <div class="md-ellipsis">
+                Do 2.0
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; 2022 Tailored Apps
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/tailored-apps/SharedComponents" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":{"json":[".s2"]},"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Skopiowano do schowka","clipboard.copy":"Kopiuj do schowka","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 więcej na tej stronie","search.result.more.other":"# więcej na tej stronie","search.result.none":"Brak wyników wyszukiwania","search.result.one":"Wyniki wyszukiwania: 1","search.result.other":"Wyniki wyszukiwania: #","search.result.placeholder":"Zacznij pisać, aby szukać","search.result.term.missing":"Brak","select.version":"Wybierz wersję"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+        <script src="../../javascripts/diagrams.js"></script>
+      
+    
+  </body>
+</html>
