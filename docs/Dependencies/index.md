@@ -76,6 +76,23 @@ Referencja w `TailoredApps.Shared.MediatR.ML` była nadmiarowa, więc została u
 
 <!-- BUMP-LOG:START -->
 
+## 2026-12-21
+
+Zaktualizowano **6** referencji pakietów w **1** projekcie.
+
+Źródło: [przebieg workflow](https://github.com/tailored-apps/SharedComponents/actions/runs/50822904604).
+
+**`Directory.Packages.props`**
+
+| Pakiet | Z wersji | Na wersję | Licencja |
+|---|---|---|---|
+| `Aspire.Hosting.AppHost` | `17.0.1` | `17.0.2` | `MIT` |
+| `MailKit` | `5.0.0` | `5.1.1` | `MIT` |
+| `Microsoft.Identity.Web.Certificate` | `4.18.0` | `4.19.0` | `MIT` |
+| `MimeKit` | `5.0.0` | `5.1.1` | `MIT` |
+| `Scalar.AspNetCore` | `3.5.1` | `3.6.0` | `MIT` |
+| `System.Linq.Dynamic.Core` | `1.8.0` | `1.8.1` | `Apache-2.0` |
+
 ## 2026-12-07
 
 Zaktualizowano **1** referencję pakietu w **1** projekcie.
