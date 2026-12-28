@@ -87,7 +87,7 @@ public class StripeProvider : IPaymentProvider, IWebhookPaymentProvider
         }
         catch (StripeException exception)
         {
-            // Invalid parameters, a payment method not enabled for the account, a wrong key, ...
+            // Invalid parameters, a wrong key, ...
             return new PaymentResponse
             {
                 PaymentStatus = PaymentStatusEnum.Rejected,

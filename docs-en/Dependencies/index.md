@@ -15,7 +15,7 @@ History of automated NuGet reference updates across the libraries in this reposi
 
 The workflow runs every Monday at 06:00 UTC (and on demand via *workflow dispatch*). It executes
 `scripts/Bump-Deps.ps1`, which takes every package in `Directory.Packages.props` (the central
-`PackageVersion` items) and queries nuget.org for its latest stable version. Entries from before
+`PackageVersion` items) and every SDK named by an `<Sdk>` element of a `*.csproj` file, and queries nuget.org for its latest stable version. Entries from before
 version 2.0 name individual `*.csproj` files, because each project then carried its own versions.
 
 | Rule | Behaviour |
@@ -45,6 +45,17 @@ pwsh ./scripts/New-BumpDocs.ps1 -RecordsPath ./bump-records.json
 ## Manual changes
 
 Dependency changes made outside the automated bump.
+
+### 2026-12-28: `Stripe.net` 53, `xunit.runner.visualstudio` 4, `YamlDotNet` added
+
+- `Stripe.net` `47.*` → `53.*`. Wildcard versions do not move to a new major version by themselves. The Stripe provider now sends
+  `allowed_payment_method_types`, see the [migration to 3.0](../Migration/v3.md).
+- `xunit.runner.visualstudio` `2.*` → `4.*` (it still runs xUnit v2 tests; test projects only).
+- `YamlDotNet` `18.1.2`, a direct reference in `TailoredApps.Shared.Demo.AppHost`. `Aspire.Hosting` `17.0.2` asks for `18.1.0`, which has a
+  high severity vulnerability (NU1903, GHSA-r5w3-c3gf-w53h) and stopped the restore of the solution, and the automated bump with it. The
+  reference can be removed once Aspire itself requires a patched version.
+- `scripts/Bump-Deps.ps1` now raises the SDK of an `<Sdk>` element too: `Aspire.AppHost.Sdk` had stayed on 13 while the Aspire packages were on 17.
+  Aspire 17 marks that SDK obsolete (ASPIRE012); the AppHost keeps it so that `dotnet run` works without installing the Aspire CLI.
 
 ### 2026-12-16: `Microsoft.Bcl.Cryptography` added
 
@@ -76,6 +87,24 @@ The reference in `TailoredApps.Shared.MediatR.ML` was redundant, so it was remov
 ## Change log
 
 <!-- BUMP-LOG:START -->
+
+## 2026-12-28
+
+Updated **4** package references across **2** projects.
+
+**`Directory.Packages.props`**
+
+| Package | From | To | License |
+|---|---|---|---|
+| `MailKit` | `5.1.1` | `5.2.1` | `MIT` |
+| `MimeKit` | `5.1.1` | `5.2.1` | `MIT` |
+| `System.Linq.Dynamic.Core` | `1.8.1` | `1.8.2` | `Apache-2.0` |
+
+**`samples/TailoredApps.Shared.Demo.AppHost/TailoredApps.Shared.Demo.AppHost.csproj`**
+
+| Package | From | To | License |
+|---|---|---|---|
+| `Aspire.AppHost.Sdk` | `13.6.5` | `17.0.2` | `MIT` |
 
 ## 2026-12-21
 

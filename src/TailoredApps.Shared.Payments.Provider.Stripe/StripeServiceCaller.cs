@@ -45,7 +45,7 @@ public class StripeServiceCaller : IStripeServiceCaller
 
         var createOptions = new SessionCreateOptions
         {
-            PaymentMethodTypes = paymentMethods,
+            AllowedPaymentMethodTypes = paymentMethods,
             LineItems =
             [
                 new SessionLineItemOptions
