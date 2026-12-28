@@ -3,7 +3,7 @@
     Bump NuGet PackageReference versions to latest stable, with license-awareness.
 
 .DESCRIPTION
-    Scans Directory.Packages.props (central <PackageVersion> items) and all *.csproj files, queries
+    Scans Directory.Packages.props (central <PackageVersion> items) and all *.csproj files (<Sdk> elements included), queries
     nuget.org for latest stable versions, and rewrites the Version values when safe.
 
     Rules:
@@ -170,9 +170,10 @@ foreach ($file in $csprojs) {
     $projPath = $file.FullName.Substring($rootPrefix.Length).TrimStart('\', '/') -replace '\\', '/'
 
     $changed = $false
-    $refs = $xml.SelectNodes('//PackageReference | //PackageVersion')
+    $refs = $xml.SelectNodes('//PackageReference | //PackageVersion | //Sdk')
     foreach ($ref in $refs) {
-        $name = $ref.GetAttribute('Include')
+        # An MSBuild SDK (<Sdk Name="Aspire.AppHost.Sdk" Version="..." />) is a NuGet package too.
+        $name = if ($ref.LocalName -eq 'Sdk') { $ref.GetAttribute('Name') } else { $ref.GetAttribute('Include') }
         if (-not $name) { continue }
         $cur = $ref.GetAttribute('Version')
         if (-not $cur) { continue }

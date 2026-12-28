@@ -52,6 +52,7 @@ A required key that is missing stops the host at startup with `OptionsValidation
 
 The payment methods of a session can be set with a separate list at `Stripe:AllowedPaymentMethods` (top level, not under
 `Payments:Providers`). Without it the provider uses `card` and `blik` for PLN, `card` and `sepa_debit` for EUR, `card` otherwise.
+The list is a filter (`allowed_payment_method_types`): a method that is not enabled in the Stripe Dashboard is left out without an error.
 
 ## Usage
 

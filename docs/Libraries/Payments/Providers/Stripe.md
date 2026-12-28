@@ -58,6 +58,9 @@ Metody płatności sesji ustawia się osobną listą `Stripe:AllowedPaymentMetho
 nie pod `Payments:Providers:Stripe`). Gdy jest pusta, provider używa `card` i `blik` dla PLN, `card` i `sepa_debit` dla EUR
 oraz `card` dla pozostałych walut.
 
+Od 3.0 (Stripe.net 53) lista trafia do Stripe jako `allowed_payment_method_types`, czyli filtr: klient widzi te metody z listy, które są
+włączone w Stripe Dashboard i pasują do płatności. Metoda niedostępna jest pomijana bez błędu — wcześniej Stripe odrzucał taką sesję.
+
 ---
 
 ## Obsługiwane kanały
@@ -92,7 +95,7 @@ SDK Stripe.net zgłasza każdy błąd API jako `StripeException`. Od 3.0 provide
 | Sytuacja | Wynik |
 |---|---|
 | `RegisterPayment`: Stripe nie obsłużył wywołania (5xx, 408, 429, brak odpowiedzi) | `PaymentGatewayException` z `StripeException` w `InnerException` — sesja mogła powstać albo nie |
-| `RegisterPayment`: odpowiedź 4xx (złe parametry, nieaktywna metoda płatności, zły klucz) | `PaymentStatus = Rejected`, komunikat Stripe w `ResponseObject` |
+| `RegisterPayment`: odpowiedź 4xx (złe parametry, zły klucz) | `PaymentStatus = Rejected`, komunikat Stripe w `ResponseObject` |
 | `GetStatus`: dowolny błąd, także 404 | `PaymentGatewayException` — nieudane zapytanie nie mówi nic o płatności |
 
 ```csharp
@@ -165,7 +168,7 @@ Sekcja konfiguracji: "Payments:Providers:Stripe"
 
 Wymagane pola: SecretKey, WebhookSecret
 
-Opcjonalne: SuccessUrl, CancelUrl; metody płatności w "Stripe:AllowedPaymentMethods" (sekcja na najwyższym poziomie)
+Opcjonalne: SuccessUrl, CancelUrl; metody płatności w "Stripe:AllowedPaymentMethods" (sekcja na najwyższym poziomie; filtr — każdą metodę trzeba też włączyć w Stripe Dashboard)
 
 Przepływ: RegisterPayment → Checkout Session → redirect → webhook
 

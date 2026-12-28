@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
+	<Sdk Name="Aspire.AppHost.Sdk" Version="17.0.2" />
 
 	<!--
 		Starts the sample service under .NET Aspire: one command runs the Web API (which serves the browser
@@ -17,10 +17,20 @@
 		<IsAspireHost>true</IsAspireHost>
 		<!-- The AppHost is started with plain `dotnet run`; the Aspire CLI bundle is not used, so its hint is noise here. -->
 		<NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+		<!--
+			Aspire 17 marks this SDK obsolete. Without it the dashboard and the orchestrator come only from the Aspire CLI,
+			which everyone running the sample would have to install; with it plain `dotnet run` is enough.
+		-->
+		<NoWarn>$(NoWarn);ASPIRE012</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Aspire.Hosting.AppHost" />
+		<!--
+		  Not used by the code. Aspire.Hosting asks for 18.1.0, which is vulnerable (NU1903, GHSA-r5w3-c3gf-w53h);
+		  the direct reference raises it.
+		-->
+		<PackageReference Include="YamlDotNet" />
 	</ItemGroup>
 
 	<ItemGroup>

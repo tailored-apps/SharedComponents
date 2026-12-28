@@ -15,7 +15,7 @@ Historia automatycznych aktualizacji referencji NuGet w bibliotekach tego repozy
 
 Workflow uruchamia się w każdy poniedziałek o 06:00 UTC (oraz ręcznie przez *workflow dispatch*)
 i wykonuje `scripts/Bump-Deps.ps1`, który dla każdej paczki z `Directory.Packages.props` (centralne
-wersje, elementy `PackageVersion`) sprawdza w nuget.org najnowszą stabilną wersję. Wpisy sprzed
+wersje, elementy `PackageVersion`) i dla każdego SDK z elementu `<Sdk>` w plikach `*.csproj` sprawdza w nuget.org najnowszą stabilną wersję. Wpisy sprzed
 wersji 2.0 wymieniają pojedyncze pliki `*.csproj`, bo wtedy każdy projekt miał własne wersje.
 
 | Reguła | Zachowanie |
@@ -46,6 +46,17 @@ pwsh ./scripts/New-BumpDocs.ps1 -RecordsPath ./bump-records.json
 
 Zmiany w zależnościach wprowadzone poza automatycznym bumpem.
 
+### 2026-12-28: `Stripe.net` 53, `xunit.runner.visualstudio` 4, dodano `YamlDotNet`
+
+- `Stripe.net` `47.*` → `53.*`. Wersje wildcard nie przechodzą same na nową wersję główną. Provider Stripe wysyła teraz
+  `allowed_payment_method_types`, zobacz [migrację do 3.0](../Migration/v3.md).
+- `xunit.runner.visualstudio` `2.*` → `4.*` (nadal uruchamia testy xUnit v2; dotyczy tylko projektów testowych).
+- `YamlDotNet` `18.1.2`, bezpośrednia referencja w `TailoredApps.Shared.Demo.AppHost`. `Aspire.Hosting` `17.0.2` wymaga `18.1.0`, która ma
+  podatność o wysokiej wadze (NU1903, GHSA-r5w3-c3gf-w53h) i zatrzymywała restore solucji, a z nim automatyczny bump. Referencję można
+  usunąć, gdy Aspire sam będzie wymagał poprawionej wersji.
+- `scripts/Bump-Deps.ps1` podnosi teraz także SDK z elementu `<Sdk>`: `Aspire.AppHost.Sdk` pozostawał na 13, gdy pakiety Aspire były na 17.
+  Aspire 17 oznacza to SDK jako przestarzałe (ASPIRE012); AppHost zostaje przy nim, żeby `dotnet run` działał bez instalowania Aspire CLI.
+
 ### 2026-12-16: dodano `Microsoft.Bcl.Cryptography`
 
 Wersja `10.0.2` ma podatność typu DoS o wysokiej wadze (NU1903, GHSA-jhxf-6qff-p2jg, CVE-2026-128145). Poprawione wersje to
@@ -75,6 +86,24 @@ Referencja w `TailoredApps.Shared.MediatR.ML` była nadmiarowa, więc została u
 ## Dziennik zmian
 
 <!-- BUMP-LOG:START -->
+
+## 2026-12-28
+
+Zaktualizowano **4** referencje pakietów w **2** projektach.
+
+**`Directory.Packages.props`**
+
+| Pakiet | Z wersji | Na wersję | Licencja |
+|---|---|---|---|
+| `MailKit` | `5.1.1` | `5.2.1` | `MIT` |
+| `MimeKit` | `5.1.1` | `5.2.1` | `MIT` |
+| `System.Linq.Dynamic.Core` | `1.8.1` | `1.8.2` | `Apache-2.0` |
+
+**`samples/TailoredApps.Shared.Demo.AppHost/TailoredApps.Shared.Demo.AppHost.csproj`**
+
+| Pakiet | Z wersji | Na wersję | Licencja |
+|---|---|---|---|
+| `Aspire.AppHost.Sdk` | `13.6.5` | `17.0.2` | `MIT` |
 
 ## 2026-12-21
 
