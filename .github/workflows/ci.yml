@@ -33,9 +33,6 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Restore Workloads
-        run: dotnet workload restore
-
       - name: Test
         run: dotnet test TailoredApps.Shared.slnx /p:CollectCoverage=true /p:CoverletOutputFormat="opencover"
 

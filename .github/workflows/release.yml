@@ -93,9 +93,6 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Restore Workloads
-        run: dotnet workload restore
-
       - name: Build and pack
         env:
           PACKAGE_VERSION: ${{ steps.release.outputs.version }}
