@@ -17,6 +17,12 @@ public class WebApiDefaultsOptions
     /// </summary>
     public string? ServiceVersion { get; set; }
 
+    /// <summary>
+    /// Path of the endpoint that names the running build: <c>{"version":"1.4.0+&lt;commit&gt;"}</c>, the informational
+    /// version of the entry assembly. Default <c>/version.json</c>; <c>null</c> or empty turns the endpoint off.
+    /// </summary>
+    public string? VersionPath { get; set; } = "/version.json";
+
     /// <summary>Liveness/readiness health check settings.</summary>
     public HealthCheckSettings HealthChecks { get; set; } = new HealthCheckSettings();
 

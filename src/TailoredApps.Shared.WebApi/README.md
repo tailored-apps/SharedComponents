@@ -13,6 +13,7 @@ copy-pasting boilerplate into each `Program.cs`.
 | **Logging** | OpenTelemetry logging with formatted messages and scopes. |
 | **Export** | OTLP exporter for all three signals, enabled when an endpoint is configured. |
 | **Health checks** | Readiness (`/health`, all checks) and liveness (`/alive`, `live`-tagged checks) endpoints with a JSON writer. |
+| **Version** | `/version.json` names the running build: the informational version of the entry assembly, e.g. `{"version":"1.4.0+04d92c9…"}`. |
 | **HTTP clients** | Standard resilience handler (retry, circuit breaker, timeouts) and service discovery on every client. |
 
 ## Usage
@@ -24,7 +25,7 @@ builder.AddTailoredWebApiDefaults();
 
 var app = builder.Build();
 
-app.MapTailoredWebApiDefaults(); // maps /health and /alive
+app.MapTailoredWebApiDefaults(); // maps /health, /alive and /version.json
 app.Run();
 ```
 
@@ -37,6 +38,7 @@ Everything can be driven from the `WebApiDefaults` configuration section:
   "WebApiDefaults": {
     "ServiceName": "catalog-api",
     "ServiceVersion": "1.4.0",
+    "VersionPath": "/version.json",
     "HealthChecks": {
       "ReadinessPath": "/health",
       "LivenessPath": "/alive",
