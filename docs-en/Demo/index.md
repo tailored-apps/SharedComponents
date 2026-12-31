@@ -72,7 +72,7 @@ filter** commits or rolls back; the **exception provider** shapes the error. No 
 
 | Library | In the sample | How to see it |
 |---|---|---|
-| [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` and `MapTailoredWebApiDefaults()` in `Program.BuildApp` | `GET /health`, `GET /alive` |
+| [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` and `MapTailoredWebApiDefaults()` in `Program.BuildApp` | `GET /health`, `GET /alive`, `GET /version.json` |
 | [WebApi.OpenApi](../Libraries/WebApi/OpenApi.md) | `AddTailoredOpenApi()` and `MapTailoredOpenApi()` in `Program.BuildApp`; the document is `openapi/openapi.json` in the WebApi project | `/scalar`, `/swagger`, `GET /openapi/v1.json`; all features: [The OpenAPI sample](OpenApi.md) |
 | [DateTime](../Libraries/DateTime/index.md) | `AddDateTimeProvider()`; the order number, `CreatedAt`, `PaidAt` | the tests replace `TimeProvider` and check the times to the tick |
 | [ExceptionHandling](../Libraries/ExceptionHandling/index.md) | `ShopExceptionHandlingProvider`: a `ShopException` answers with its own status and message, everything else with the defaults | `GET /api/products/999` (404), a duplicate product (409) |

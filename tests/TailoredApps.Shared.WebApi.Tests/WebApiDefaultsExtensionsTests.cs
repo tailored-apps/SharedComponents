@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Reflection;
+using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -152,6 +157,33 @@ public class WebApiDefaultsExtensionsTests
 
         // assert
         Assert.Same(app, result);
+    }
+
+    [Theory]
+    [InlineData("/version.json", "/version.json", HttpStatusCode.OK)]
+    [InlineData("/build", "/build", HttpStatusCode.OK)]
+    [InlineData("", "/version.json", HttpStatusCode.NotFound)]
+    public async Task MapTailoredWebApiDefaults_Should_Name_The_Running_Build(string versionPath, string requested, HttpStatusCode expected)
+    {
+        // arrange
+        var builder = CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.AddTailoredWebApiDefaults(options => options.VersionPath = versionPath);
+        await using var app = builder.Build();
+        app.MapTailoredWebApiDefaults();
+        await app.StartAsync();
+
+        // act
+        using var response = await app.GetTestClient().GetAsync(requested);
+
+        // assert
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.OK)
+        {
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var build = Assembly.GetEntryAssembly()!.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+            Assert.Equal(build, body.RootElement.GetProperty("version").GetString());
+        }
     }
 
     [Fact]

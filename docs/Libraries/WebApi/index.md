@@ -13,6 +13,7 @@ Produkcyjne defaulty dla Web API w ASP.NET Core — jednym wywołaniem podłącz
 
 - **Metryki, tracing i logi** — OpenTelemetry dla ASP.NET Core, `HttpClient` i runtime'u .NET, eksportowane przez **OTLP**
 - **Health checks** — readiness (`/health`, wszystkie checki) i liveness (`/alive`, checki oznaczone tagiem `live`)
+- **Wersja** — `/version.json` podaje uruchomiony build: `{"version":"1.4.0+04d92c9…"}`, czyli *informational version* głównego assembly. Numer nadaje build (`InformationalVersion`), a SDK dopisuje commit. Pusty `VersionPath` wyłącza endpoint
 - **Klienty HTTP** — standardowy handler odporności (retry, circuit breaker, timeouty) oraz service discovery dla każdego klienta tworzonego przez fabrykę
 
 Wszystkie funkcje bindują się z sekcji konfiguracji `WebApiDefaults` i można je włączać/wyłączać niezależnie. Domyślnym eksporterem jest OTLP (stabilny); dla scrape'owalnego endpointu Prometheus dostępny jest hook `ConfigureMetrics`.
@@ -40,7 +41,7 @@ builder.AddTailoredWebApiDefaults();
 
 var app = builder.Build();
 
-// Mapuje endpointy /health (readiness) i /alive (liveness)
+// Mapuje endpointy /health (readiness), /alive (liveness) i /version.json
 app.MapTailoredWebApiDefaults();
 
 app.Run();
@@ -57,6 +58,7 @@ Wszystko można wysterować z sekcji `WebApiDefaults` w `appsettings.json`:
   "WebApiDefaults": {
     "ServiceName": "catalog-api",
     "ServiceVersion": "1.4.0",
+    "VersionPath": "/version.json",
     "HealthChecks": {
       "ReadinessPath": "/health",
       "LivenessPath": "/alive",
@@ -129,7 +131,7 @@ app.MapPrometheusScrapingEndpoint(); // /metrics
 | Typ | Rodzaj | Opis |
 |-----|--------|------|
 | `WebApiDefaultsExtensions.AddTailoredWebApiDefaults` | Metoda ext. | Rejestruje OpenTelemetry, health checks i odporne klienty HTTP |
-| `WebApiDefaultsExtensions.MapTailoredWebApiDefaults` | Metoda ext. | Mapuje endpointy `/health` (readiness) i `/alive` (liveness) |
+| `WebApiDefaultsExtensions.MapTailoredWebApiDefaults` | Metoda ext. | Mapuje endpointy `/health` (readiness), `/alive` (liveness) i `/version.json` |
 | `WebApiDefaultsOptions` | Options | Konfiguracja główna (sekcja `WebApiDefaults`) |
 | `HealthCheckSettings` | Options | Ścieżki i szczegółowość odpowiedzi health checków |
 | `ObservabilitySettings` | Options | Metryki, tracing, logi oraz eksporter OTLP |
@@ -159,12 +161,13 @@ Używasz biblioteki TailoredApps.Shared.WebApi, aby jednym wywołaniem podłącz
 // Program.cs
 builder.AddTailoredWebApiDefaults();
 var app = builder.Build();
-app.MapTailoredWebApiDefaults(); // /health + /alive
+app.MapTailoredWebApiDefaults(); // /health + /alive + /version.json
 ```
 
 ### Co zostaje skonfigurowane
 - Metryki + tracing + logi (OpenTelemetry) eksportowane przez OTLP
 - Health checks: /health (readiness) i /alive (liveness)
+- Wersja uruchomionego buildu: /version.json (VersionPath, pusty wyłącza)
 - HttpClient: standardowy resilience handler + service discovery
 
 ### Konfiguracja (sekcja WebApiDefaults)

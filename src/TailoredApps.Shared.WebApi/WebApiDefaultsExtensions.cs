@@ -7,6 +7,7 @@ using TailoredApps.Shared.WebApi.HealthChecks;
 using TailoredApps.Shared.WebApi.Http;
 using TailoredApps.Shared.WebApi.Observability;
 using TailoredApps.Shared.WebApi.Options;
+using TailoredApps.Shared.WebApi.Versioning;
 
 namespace TailoredApps.Shared.WebApi;
 
@@ -83,7 +84,7 @@ public static class WebApiDefaultsExtensions
     }
 
     /// <summary>
-    /// Maps the liveness and readiness health check endpoints configured by
+    /// Maps the liveness and readiness health check endpoints and the version endpoint configured by
     /// <see cref="AddTailoredWebApiDefaults(IHostApplicationBuilder, Action{WebApiDefaultsOptions})"/>.
     /// Call this after building the <see cref="WebApplication"/>.
     /// </summary>
@@ -99,6 +100,7 @@ public static class WebApiDefaultsExtensions
         var options = app.Services.GetService<WebApiDefaultsOptions>() ?? new WebApiDefaultsOptions();
 
         app.MapDefaultHealthCheckEndpoints(options);
+        app.MapDefaultVersionEndpoint(options);
 
         return app;
     }

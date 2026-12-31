@@ -39,7 +39,7 @@ public class Program
         var app = builder.Build();
         startup.Configure(app);
 
-        app.MapTailoredWebApiDefaults();   // /health and /alive
+        app.MapTailoredWebApiDefaults();   // /health, /alive and /version.json
         app.MapTailoredOpenApi();          // /scalar, /swagger and /openapi/v1.json, in Development only
         return app;
     }

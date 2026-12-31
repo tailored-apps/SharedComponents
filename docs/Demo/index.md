@@ -71,7 +71,7 @@ wycofuje; **provider wyjątków** nadaje kształt błędowi. Żadna warstwa nie 
 
 | Biblioteka | W przykładzie | Jak to zobaczyć |
 |---|---|---|
-| [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` i `MapTailoredWebApiDefaults()` w `Program.BuildApp` | `GET /health`, `GET /alive` |
+| [WebApi](../Libraries/WebApi/index.md) | `AddTailoredWebApiDefaults()` i `MapTailoredWebApiDefaults()` w `Program.BuildApp` | `GET /health`, `GET /alive`, `GET /version.json` |
 | [WebApi.OpenApi](../Libraries/WebApi/OpenApi.md) | `AddTailoredOpenApi()` i `MapTailoredOpenApi()` w `Program.BuildApp`; dokument to `openapi/openapi.json` w projekcie WebApi | `/scalar`, `/swagger`, `GET /openapi/v1.json`; wszystkie funkcje: [Przykład OpenAPI](OpenApi.md) |
 | [DateTime](../Libraries/DateTime/index.md) | `AddDateTimeProvider()`; numer zamówienia, `CreatedAt`, `PaidAt` | testy podmieniają `TimeProvider` i sprawdzają czasy co do ticka |
 | [ExceptionHandling](../Libraries/ExceptionHandling/index.md) | `ShopExceptionHandlingProvider`: `ShopException` odpowiada własnym statusem i komunikatem, reszta domyślnie | `GET /api/products/999` (404), duplikat produktu (409) |
