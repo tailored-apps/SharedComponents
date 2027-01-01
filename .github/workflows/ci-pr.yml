@@ -10,7 +10,8 @@ permissions:
 jobs:
   build:
     name: Build and test
-    runs-on: windows-2025
+    # Linux, like ci.yml and release.yml; the NativeAOT job below covers Windows.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,9 +25,6 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
-
-      - name: Restore Workloads
-        run: dotnet workload restore
 
       # ValidatePublicApi compares every library, while it is packed, with the baseline version of the same
       # package on nuget.org (PublicApiBaselineVersion in src/Directory.Build.targets) and fails the build on

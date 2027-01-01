@@ -18,9 +18,6 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Restore Workloads
-        run: dotnet workload restore
-
       - name: Publish
         run: dotnet build TailoredApps.Shared.slnx --configuration Release
         working-directory: .

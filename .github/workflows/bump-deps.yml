@@ -73,7 +73,6 @@ jobs:
       - name: Verify build and tests
         if: steps.bump.outputs.bumped == 'true' && env.DRY_RUN != 'true'
         run: |
-          dotnet workload restore
           dotnet restore TailoredApps.Shared.slnx
           dotnet build TailoredApps.Shared.slnx --no-restore --nologo
           dotnet test TailoredApps.Shared.slnx --no-build --nologo
